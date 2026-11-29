@@ -83,8 +83,21 @@ for p in PROVIDERS:
 BY_ID = {p["id"]: p for p in PROVIDERS}
 DEFAULT = os.environ.get("ADMITPAL_DEFAULT", "anthropic")
 
-# The coach's instructions live in coach_system.md (shared with the Cloudflare Worker in cloudflare/).
+# The Essay Coach's instructions live in coach_system.md; the other assistants' in coach_*.md (all shared with the Cloudflare Worker).
 SYSTEM = (HERE / "coach_system.md").read_text(encoding="utf-8").strip()
+
+# The other plan assistants' instructions, plus the rules they share. Also shared with the Cloudflare Worker.
+def _prompt(name):
+    return (HERE / name).read_text(encoding="utf-8").strip()
+RULES = _prompt("coach_rules.md")
+ROLES = {
+    "essay": SYSTEM,
+    "recommender": _prompt("coach_recommender.md") + "\n\n" + RULES,
+    "test_prep": _prompt("coach_test_prep.md") + "\n\n" + RULES,
+    "interview": _prompt("coach_interview.md") + "\n\n" + RULES,
+}
+WORKSPACE = {"essay": "Essay draft", "recommender": "Recommender notes", "test_prep": "Practice log", "interview": "Practice answers"}
+NAMES = {"essay": "Essay Coach", "recommender": "Recommender Advisor", "test_prep": "GMAT Coach", "interview": "Interview Coach"}
 
 # Admissions playbook: coach_playbook.md in this folder. "## " headings start sections. A section is sent when
 # its keywords line matches the school, essay prompt or plan item, or when its keywords include "always" (Essay Coach only).
