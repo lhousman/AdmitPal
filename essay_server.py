@@ -331,7 +331,7 @@ class Handler(SimpleHTTPRequestHandler):
         sent, chain = False, [prov["model"]] + prov["fallbacks"]
         for i, model in enumerate(chain):
             try:
-                extra = {"mock_response": f"[Mock reply from {model}] I read your message and the {len(first.split())}-word brief."} if os.environ.get("ADMITPAL_MOCK") else {}
+                extra = {"mock_response": mock_reply(model, first, c.get("history", []))} if os.environ.get("ADMITPAL_MOCK") else {}
                 if os.environ.get("ADMITPAL_MOCK_BUSY") and model == prov["model"]:
                     raise litellm.exceptions.ServiceUnavailableError("mock 503: high demand", llm_provider=prov["id"], model=model)
                 stream = litellm.completion(model=model, messages=messages, stream=True, max_tokens=16000,
@@ -363,6 +363,25 @@ class Handler(SimpleHTTPRequestHandler):
                           if kind != "busy" else busy_msg})
                 return
         self.sse({"error": busy_msg})
+
+
+def mock_reply(model, first, history):
+    """ADMITPAL_MOCK=1: a canned reply in the coach's format. With a draft it quotes and rewrites one of its sentences
+    (the one the candidate quoted, else the first), so the writing studio's suggested edits can be tried without a key."""
+    m = re.search(r"<draft>\n(.*?)\n</draft>", first, re.S)
+    if not m:
+        return f"[Mock reply from {model}] I read your message and the {len(first.split())}-word brief."
+    draft, asked = m.group(1), (history[-1].get("text", "") if history else "")
+    quoted = [q for q in re.findall(r'"([^"\n]{8,})"', asked) if q in draft]
+    sentences = [s.strip() for s in re.findall(r"[^.!?\n]+[.!?]", draft) if len(s.split()) >= 4]
+    target = quoted[0] if quoted else (sentences[0] if sentences else draft.split("\n")[0][:160].strip())
+    return (f"[Mock reply from {model}] A solid start; the main gap is that the outcome stays vague.\n\n"
+            f"1. Make the result concrete. \"{target}\" says what happened but not what changed.\n"
+            "Readers look for evidence of impact, so end on what changed because of you.\n"
+            "A. Lead with the number: \"[result] after [action].\"\n"
+            "B. End on the stakes: \"... so that [who benefited].\"\n"
+            f"Before: {target}\nAfter: {target.rstrip('.!? ')}, which [result, with a number].\n\n"
+            "Which option feels closer to your voice, A or B?")
 
 
 def classify(e):
