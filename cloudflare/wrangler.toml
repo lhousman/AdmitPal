@@ -1,5 +1,5 @@
 # Admit Pal on Cloudflare Workers. Setup and deploy steps: cloudflare/README.md
-name = "admitpal"
+name = "app"
 main = "src/worker.js"
 compatibility_date = "2025-10-01"
 
@@ -14,7 +14,7 @@ binding = "ASSETS"
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "ACCOUNTS"
-id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+id = "9ba1273797fd43a8b9300dd1e2f5bf9b"
 
 # The coach prompt and playbook are bundled into the Worker (not served as files).
 [[rules]]
