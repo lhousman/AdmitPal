@@ -1,7 +1,12 @@
 /* Admit Pal on Cloudflare: one Worker serves the website (static assets) and the API that essay_server.py
-   provides locally: the live Essay Coach (streamed, with backup models), file reading, and accounts (KV).
+   provides locally: the live plan assistants (Essay Coach, Recommender Advisor, GMAT Coach, Interview Coach; streamed,
+   with backup models), file reading, and accounts (KV).
    API keys are Worker secrets (wrangler secret put GEMINI_API_KEY ...); they never reach the browser. */
 import SYSTEM from '../../coach_system.md';
+import RULES from '../../coach_rules.md';
+import RECOMMENDER from '../../coach_recommender.md';
+import TEST_PREP from '../../coach_test_prep.md';
+import INTERVIEW from '../../coach_interview.md';
 import PLAYBOOK from '../../coach_playbook.md';
 
 const PROVIDERS = [
@@ -12,6 +17,10 @@ const PROVIDERS = [
 ];
 const FALLBACKS = {gemini:'gemini/gemini-flash-lite-latest'};
 const MAX_DOC_BYTES = 8 * 1024 * 1024;
+// The plan assistants (mirrors ROLES in essay_server.py); the chat request's "assistant" field picks one.
+const ROLES = { essay: SYSTEM.trim(), recommender: RECOMMENDER.trim() + '\n\n' + RULES.trim(), test_prep: TEST_PREP.trim() + '\n\n' + RULES.trim(), interview: INTERVIEW.trim() + '\n\n' + RULES.trim() };
+const WORKSPACE = { essay:'Essay draft', recommender:'Recommender notes', test_prep:'Practice log', interview:'Practice answers' };
+const NAMES = { essay:'Essay Coach', recommender:'Recommender Advisor', test_prep:'GMAT Coach', interview:'Interview Coach' };
 
 function providers(env){
   return PROVIDERS.map(p => {
@@ -83,17 +92,25 @@ function backgroundLines(b){
   return lines;
 }
 async function contextText(c){
-  const p = c.profile || {};
-  const lines = [`School: ${c.school || ''}`, `Essay prompt: ${c.prompt || ''}`, `Word limit: ${c.wordLimit || ''}`, '', 'Candidate profile:',
+  const p = c.profile || {}, who = c.assistant || 'essay';
+  const lines = [`School: ${c.school || ''}`];
+  if (c.title) lines.push(`Plan item: ${c.title}` + (c.due ? ` (due ${c.due})` : ''));
+  if (c.deadline) lines.push(`Application deadline: ${c.deadline}`);
+  if (who === 'essay') { if (c.prompt) lines.push(`Essay prompt: ${c.prompt}`, `Word limit: ${c.wordLimit || ''}`); else lines.push(`Task: ${c.title || ''} (this is not the school's main essay question)`); }
+  else if (who === 'recommender') lines.push(`Recommendation letters required: ${c.recommenders || ''}`);
+  else if (who === 'test_prep') lines.push(`School median GMAT: ${c.median || ''}`, `Candidate's current score: ${p.test || 'none yet'}`);
+  else if (who === 'interview') lines.push(c.item === 'video_essay' ? 'Format: recorded video essay' : 'Format: admissions interview');
+  lines.push('', 'Candidate profile:',
     ...Object.entries(p).filter(([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)).map(([k, v]) => `- ${k.replace(/_/g, ' ')}: ${v}`), '',
-    ...backgroundLines(c.background || {})];
-  const doc = c.doc;
-  if (!doc) { lines.push('No draft uploaded yet.'); return lines.join('\n'); }
+    ...backgroundLines(c.background || {}));
+  const doc = c.doc, label = (WORKSPACE[who] || 'document').toLowerCase();
+  if (!doc) { lines.push(who === 'essay' ? 'No draft uploaded yet.' : `No ${label} uploaded.`); return lines.join('\n'); }
   const raw = b64bytes(doc.data);
   if (raw.length > MAX_DOC_BYTES) throw new Error('That file is too large to send (8 MB limit).');
   let text = null; try { text = await docText(doc.name, raw); } catch(e) {}
   if (!text) lines.push(`The candidate uploaded ${doc.name}, but its text can't be read here. Ask them to upload it as .docx or .txt.`);
-  else lines.push(`The candidate's current draft (${doc.name}, ${text.split(/\s+/).filter(Boolean).length} words):`, '<draft>', text, '</draft>');
+  else { const [what, tag] = who === 'essay' ? ['current draft', 'draft'] : [label, 'document'];
+    lines.push(`The candidate's ${what} (${doc.name}, ${text.split(/\s+/).filter(Boolean).length} words):`, `<${tag}>`, text, `</${tag}>`); }
   return lines.join('\n');
 }
 
@@ -107,10 +124,10 @@ const SECTIONS = (() => { const out = []; let cur = null;
   } return out; })();
 const esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function playbookFor(c, budget){
-  const prof = Object.values(c.profile || {}).map(String).join(' ');
-  const hay = (['school', 'prompt', 'item'].map(k => String(c[k] || '')).join(' ') + ' ' + prof).toLowerCase();
+  const essay = (c.assistant || 'essay') === 'essay', prof = Object.values(c.profile || {}).map(String).join(' ');
+  const hay = (['school', 'prompt', 'item', 'title'].map(k => String(c[k] || '')).join(' ').replace(/_/g, ' ') + ' ' + prof).toLowerCase();
   const hist = (c.history || []).slice(-2).map(m => m.text || '').join(' ').toLowerCase(), all = hay + ' ' + hist;
-  let picked = SECTIONS.filter(s => s.keys.includes('always') || (!s.keys.includes('fallback') && s.keys.some(k => new RegExp('\\b' + esc(k)).test(all))));
+  let picked = SECTIONS.filter(s => s.keys.includes('always') ? essay : (!s.keys.includes('fallback') && s.keys.some(k => new RegExp('\\b' + esc(k)).test(all))));
   if (!picked.some(s => s.title.toLowerCase().startsWith('school:'))) picked = picked.concat(SECTIONS.filter(s => s.keys.includes('fallback')));
   picked.sort((a, b) => (a.keys.includes('always') ? 0 : 1) - (b.keys.includes('always') ? 0 : 1));
   let text = ''; const used = [];
@@ -131,11 +148,14 @@ const kindFor = status => status === 401 || status === 403 ? 'auth' : status ===
 async function chat(c, env, ctx){
   const P = providers(env), prov = P.find(p => p.id === c.model);
   if (!prov || !prov.ready) return json(503, {error:'That model has no API key on the server.'});
+  const who = c.assistant || 'essay';
+  if (!ROLES[who]) return json(400, {error:`Unknown assistant: ${who}`});
   let first; try { first = await contextText(c); } catch(e) { return json(400, {error:e.message}); }
   const [pb, used] = playbookFor(c, Number(env.ADMITPAL_PLAYBOOK_CHARS || 24000));
-  const system = SYSTEM.trim() + (pb ? "\n\nPLAYBOOK (Admit Pal's admissions guidance; use it, don't quote it at length):\n" + pb : '');
-  console.log(`coach -> ${prov.model} | school: ${c.school || ''} | playbook: ${used.join(', ') || 'none'}`);
-  const messages = [{role:'user', content:first}, {role:'assistant', content:'Got it. I have the prompt, your profile' + (c.doc ? ', and your draft.' : '. No draft yet.')}];
+  const system = ROLES[who] + (pb ? "\n\nPLAYBOOK (Admit Pal's admissions guidance; use it, don't quote it at length):\n" + pb : '');
+  console.log(`${NAMES[who]} -> ${prov.model} | school: ${c.school || ''} | item: ${c.item || ''} | playbook: ${used.join(', ') || 'none'}`);
+  const docWord = who === 'essay' ? 'your draft' : 'your ' + WORKSPACE[who].toLowerCase();
+  const messages = [{role:'user', content:first}, {role:'assistant', content:'Got it. I have the brief, your profile' + (c.doc ? `, and ${docWord}.` : '.')}];
   for (const m of c.history || []) {
     if (!['user', 'assistant'].includes(m.role) || !m.text) continue;
     if (messages[messages.length - 1].role === m.role) messages[messages.length - 1].content += '\n\n' + m.text; else messages.push({role:m.role, content:m.text});

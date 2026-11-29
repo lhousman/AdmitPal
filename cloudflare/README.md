@@ -1,13 +1,17 @@
 # Admit Pal on Cloudflare
 
 One Cloudflare Worker serves the whole app: the website (static assets) plus the API that `essay_server.py`
-provides locally. That covers the live Essay Coach (streamed, with backup models and friendly errors), reading
-uploaded `.txt`, `.md` and `.docx` files, and accounts. Accounts are stored in Cloudflare KV, with passwords hashed
-using PBKDF2. API keys are Worker secrets and never reach the browser.
+provides locally. That covers all four live plan assistants (Essay Coach, Recommender Advisor, GMAT Coach and
+Interview Coach; streamed, with backup models and friendly errors), reading uploaded `.txt`, `.md` and `.docx` files,
+and accounts. Accounts are stored in Cloudflare KV, with passwords hashed using PBKDF2. API keys are Worker secrets
+and never reach the browser.
 
-The website code (`index.html`) is identical to local: it calls the same `api/...` addresses. The coach prompt
-(`coach_system.md`) and playbook (`coach_playbook.md`) are shared with the Python server and bundled into the
-Worker, so they stay in sync. `build.mjs` copies only `index.html`, `simulated_responses.json` and `font/` into
+The website code (`index.html`) is identical to local: it calls the same `api/...` addresses, and the chat request's
+`assistant` field picks which assistant answers. The Worker is `src/worker.js`; its `ROLES`, `contextText()`,
+`playbookFor()` and `chat()` mirror `essay_server.py`. The assistants' instructions (`coach_system.md` for the Essay
+Coach; `coach_recommender.md`, `coach_test_prep.md` and `coach_interview.md` with the shared `coach_rules.md` for the
+others) and the playbook (`coach_playbook.md`) live at the repo root, are shared with the Python server and are
+bundled into the Worker, so they stay in sync. `build.mjs` copies only `index.html`, `simulated_responses.json` and `font/` into
 `public/`, so server code, keys and saved accounts can never be deployed.
 
 Difference from the local server: PDF text can't be read in the Worker, so the coach asks for `.docx` or `.txt`.

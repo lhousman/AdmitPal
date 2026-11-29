@@ -521,6 +521,118 @@ svg{display:block}
 .wsacts{display:flex;gap:10px;margin-top:14px}
 .wsacts .btn{height:46px;font-size:14px}
 .cav svg{width:16px;height:16px}
+/* writing studio: the draft as a live document beside the Essay Coach (tabs on a phone, side by side on a wide screen) */
+.studio{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif}
+.studio [hidden]{display:none!important}
+.st-top{flex:none;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"bk . tools" "ttl ttl ttl" "tabs tabs tabs";align-items:center;gap:10px 12px;padding:54px 16px 12px;border-bottom:1px solid var(--line);background:#fff;z-index:6}
+.st-bk{grid-area:bk}
+.st-ttl{grid-area:ttl;min-width:0}
+.st-k{display:flex;align-items:center;gap:8px;min-width:0}.st-k .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-ttl h1{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-tools{grid-area:tools;display:flex;align-items:center;gap:6px}
+.st-tabs{grid-area:tabs;display:flex}.st-tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.st-badge{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--safe);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.st-badge:not(.dot):empty{display:none}.st-badge.dot{min-width:8px;width:8px;height:8px;padding:0;background:var(--brand2)}
+.ibtn{height:36px;min-width:36px;padding:0 9px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);border:1px solid var(--line);background:#fff;white-space:nowrap}
+.ibtn svg{width:17px;height:17px;flex:none}.ibtn .lbl{display:none}.ibtn:hover{border-color:#CFCFCF}
+.ibtn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.ibtn:disabled{opacity:.4;cursor:default}
+.ibtn.dark.done:disabled{opacity:1;background:var(--safe);border-color:var(--safe)}
+.st-saved{display:none;align-items:center;gap:4px;font-size:12px;color:var(--sub);margin-right:4px;opacity:0;transition:opacity .3s}.st-saved.on{opacity:1}.st-saved svg{width:14px;height:14px;color:var(--safe)}
+.st-body{flex:1;display:flex;min-height:0}
+.st-doc{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--wash)}
+.st-docsc{flex:1;overflow-y:auto;position:relative;padding:14px 10px 48px;overscroll-behavior:contain}
+.page{position:relative;max-width:760px;margin:0 auto;min-height:100%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 40px -28px rgba(0,0,0,.28);padding:18px 18px 56px}
+.page .qcard{position:static;margin:0 0 14px;box-shadow:none;background:#FCFAF8}
+.pg-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:26px;margin-bottom:6px}
+.wmeter{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub)}.wmeter b{font-weight:600;color:var(--ink2)}
+.wmeter em{font-style:normal;font-weight:700;color:var(--warn)}.wmeter.over b{color:var(--warn)}
+.wbar{width:72px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:var(--safe);border-radius:2px;transition:width .3s}.wmeter.over .wbar i{background:var(--warn)}
+.presence{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--brand);background:var(--dream-bg);padding:4px 10px 4px 8px;border-radius:999px;animation:rise .25s}
+.presence svg{width:14px;height:14px;animation:twinkle 1.2s ease-in-out infinite}
+.presence i{display:inline-block;width:14px;text-align:left}.presence i:after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes rise{from{transform:translateY(6px);opacity:0}}
+@keyframes twinkle{50%{transform:scale(.7) rotate(20deg);opacity:.6}}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.sgbar{display:flex;align-items:center;gap:6px;margin:4px 0 10px;padding:7px 8px 7px 12px;border-radius:12px;background:var(--safe-bg);color:#0B5E53;font-size:13px;font-weight:600;animation:rise .25s}
+.sgbar svg{width:15px;height:15px;flex:none}.sgbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgbar button{flex:none;height:28px;padding:0 10px;border-radius:14px;font-size:12.5px;font-weight:700;background:#fff;color:#0B5E53;border:1px solid rgba(15,123,108,.3)}
+.sgbar button[data-all=ok]{background:var(--safe);color:#fff;border-color:var(--safe)}
+.doc-wrap{position:relative}
+.doc{outline:none;min-height:46vh;font-family:var(--serif);font-size:17px;line-height:1.75;color:#1F1F1F;white-space:pre-wrap;word-wrap:break-word;caret-color:var(--brand);padding-top:6px}
+.doc p{margin:0 0 .9em}
+.doc-ph{position:absolute;top:6px;left:0;right:0;font-family:var(--serif);font-size:17px;line-height:1.75;color:var(--faint);font-style:italic;pointer-events:none}
+.sg{cursor:pointer;border-radius:3px;transition:box-shadow .2s}
+.sg-old{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:rgba(179,18,60,.75);color:#8E2A3B;background:rgba(179,18,60,.07);border-radius:3px}
+.sg-new{margin-left:.25em;color:#0B5E53;background:var(--safe-bg);text-decoration:underline;text-decoration-color:rgba(15,123,108,.5);text-underline-offset:3px;border-radius:3px;animation:sgin .5s ease-out}
+.sg.on,.sg.pulse{box-shadow:0 0 0 2px rgba(15,123,108,.35)}
+@keyframes sgin{from{background:rgba(15,123,108,.35)}}
+.cmk{background:rgba(241,196,0,.2);border-bottom:2px solid rgba(214,170,0,.85);color:inherit;border-radius:2px;cursor:pointer}
+.cmk:after{content:attr(data-n);display:inline-grid;place-items:center;width:16px;height:16px;margin-left:3px;border-radius:50%;background:var(--ink);color:#fff;font:700 10px/1 var(--font);vertical-align:3px;font-style:normal}
+.cmk.pulse{animation:pulsey 1.6s ease-out}
+@keyframes pulsey{0%{background:rgba(241,196,0,.65)}100%{background:rgba(241,196,0,.2)}}
+.ph{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:0 3px;font-family:var(--font);font-size:.86em;font-weight:600}
+.flash{border-radius:3px;animation:flash 2.4s ease-out}
+@keyframes flash{0%,30%{background:rgba(15,123,108,.25)}100%{background:transparent}}
+.page.reading:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(179,18,60,0),rgba(179,18,60,.07),rgba(179,18,60,0)) no-repeat;background-size:100% 140px;animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%{background-position:0 -140px}100%{background-position:0 115%}}
+.selbub{position:absolute;z-index:8;display:flex;gap:2px;padding:4px;border-radius:12px;background:var(--ink);box-shadow:var(--shadow2);animation:rise .15s}
+.selbub button{height:32px;padding:0 11px;border-radius:9px;color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.selbub button:hover{background:rgba(255,255,255,.14)}.selbub svg{width:15px;height:15px}
+.sgpop{position:absolute;z-index:9;width:min(340px,calc(100% - 20px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow2);padding:12px 12px 10px;animation:rise .15s}
+.sgpop .sgc-hd{margin-bottom:2px}
+.st-chat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:#fff}
+.st-chat-hd{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.st-chat-hd b{font-size:14.5px}.st-chat-hd .livetag{margin-top:2px;flex-wrap:nowrap;line-height:1.35}.st-chat-hd .livetag>i{flex:none}
+.cav2{width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none}.cav2 svg{width:16px;height:16px}
+.cav2.sm{width:22px;height:22px}.cav2.sm svg{width:12px;height:12px}
+.st-msgs{flex:1;overflow-y:auto;padding:16px 16px 6px;overscroll-behavior:contain}
+.msg{margin-bottom:18px}
+.msg.me{display:flex;justify-content:flex-end}
+.msg.me .bub{max-width:88%;background:var(--wash);border-radius:16px 16px 4px 16px;padding:9px 13px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.msg .who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub);margin-bottom:6px}.msg .who b{color:var(--ink);font-weight:700}
+.cr{font-size:14px;line-height:1.55;color:var(--ink)}
+.cr>p,.cr-pt p{margin:0 0 8px;white-space:pre-wrap}
+.cr-pt{display:flex;gap:10px;padding:11px 12px 4px;border:1px solid var(--line);border-radius:14px;margin:0 0 10px;transition:border-color .2s,box-shadow .2s}
+.cr-pt>div{flex:1;min-width:0}
+.msg.anch .cr-pt{cursor:pointer}.msg.anch .cr-pt:hover{border-color:#DDD}
+.cr-pt.on{border-color:rgba(214,170,0,.9);box-shadow:0 0 0 3px rgba(241,196,0,.2)}
+.cr-n{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.cr-opt{display:flex;gap:8px;font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0 0 6px}.cr-opt b{color:var(--brand);flex:none}
+.qref{font:inherit;color:inherit;text-align:left;display:inline;padding:0 1px;background:rgba(241,196,0,.2);border-bottom:1.5px solid rgba(214,170,0,.85);border-radius:2px}
+.qref:hover{background:rgba(241,196,0,.38)}
+.cr-wait{color:var(--sub);font-size:14px}.cr-wait i:after{content:"";animation:dots 1.2s steps(4) infinite}
+.cr-err{color:var(--dream);font-size:14px;white-space:pre-wrap}
+.sgc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 10px;background:#fff}
+.sgc-hd{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}.sgc-hd svg{width:13px;height:13px}
+.sgc-st{margin-left:auto;font-size:12px;letter-spacing:0;text-transform:none;font-weight:600}
+.sgc del,.sgc ins{display:block;font-family:var(--serif);font-size:14.5px;line-height:1.55;border-radius:8px;padding:6px 9px;margin-top:7px}
+.sgc del{color:#8E2A3B;background:rgba(179,18,60,.06);text-decoration-color:rgba(179,18,60,.55)}
+.sgc ins{color:#0B5E53;background:var(--safe-bg);text-decoration:none}
+.sgc-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.sgb{height:30px;padding:0 12px;border-radius:15px;font-size:12.5px;font-weight:600;border:1px solid #DDD;background:#fff;display:inline-flex;align-items:center;gap:5px}
+.sgb svg{width:13px;height:13px}.sgb.ok{background:var(--safe);border-color:var(--safe);color:#fff}.sgb.ghost{border-color:transparent;color:var(--ink2);text-decoration:underline;text-underline-offset:2px}
+.sgc[data-st=ok]{border-color:rgba(15,123,108,.35)}.sgc[data-st=ok] .sgc-st{color:var(--safe)}.sgc[data-st=ok] del{display:none}
+.sgc[data-st=no] del,.sgc[data-st=no] ins{opacity:.5}.sgc[data-st=stale] .sgc-st{color:var(--warn)}.sgc[data-st=wip] .sgc-st{color:var(--sub)}
+.studio[data-tab=doc] .st-chat,.studio[data-tab=coach] .st-doc{display:none}
+.studio .composer{padding-bottom:30px}
+.toast .tundo{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:2px;color:#fff;flex:none}
+body.web .st-top{padding:12px 20px}
+body.web .studio .composer{padding:12px 16px 16px}
+body.web .studio .sugs{padding-left:16px;padding-right:16px}
+body.web .st-docsc{padding:22px 20px 60px}
+body.web .page{padding:26px 34px 64px}
+@media (min-width:960px){
+  body.web .st-top{grid-template-areas:"bk ttl tools";grid-template-columns:auto 1fr auto;padding:12px 24px}
+  body.web .st-ttl{display:flex;flex-direction:column-reverse}
+  body.web .st-ttl h1{margin:0 0 2px;font-size:20px}
+  body.web .st-tabs{display:none}
+  body.web .studio .st-doc,body.web .studio .st-chat{display:flex!important}
+  body.web .st-chat{flex:0 0 400px;border-left:1px solid var(--line)}
+  body.web .st-msgs,body.web .st-chat-hd{padding-right:38px}      /* clear of the tester tab on the right edge */
+  body.web .ibtn{padding:0 13px}body.web .ibtn .lbl{display:inline}body.web .st-saved{display:inline-flex}
+  body.web .page .qcard{position:sticky;top:-23px;z-index:3;box-shadow:0 8px 16px -14px rgba(0,0,0,.4)}
+  body.web .page{padding:30px 56px 72px}
+}
 .admitted{align-items:center;text-align:center}
 
 /* web: My list and Plan as one full-screen view, with the chosen school in a pane on the right */
@@ -819,7 +931,8 @@ const I = {
   up:'<path d="M12 4.5l7 8h-4.2V20H9.2v-7.5H5z"/>', dn:'<path d="M12 19.5l-7-8h4.2V4h5.6v7.5H19z"/>',
   users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.9-3.4 3.4-5.3 6.5-5.3s5.6 1.9 6.5 5.3M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.9c2 .6 3.4 2.3 4 5.1"/>',
   doc:'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5v4h4M9.5 12h5M9.5 15.5h5"/>',
-  send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>', pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>', lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>', pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>', lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5.5A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>', upload:'<path d="M12 15V4.5M7.5 9L12 4.5 16.5 9M4.5 14.5v4A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-4"/>'
 };
 const ic = (n, sw=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
 const LOGO = `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B3123C"/><stop offset="1" stop-color="#800000"/></linearGradient></defs><path d="M20 3C11 3 5 9.5 5 18v17a2 2 0 0 0 2 2h7V24a6 6 0 0 1 12 0v13h7a2 2 0 0 0 2-2V18C35 9.5 29 3 20 3z" fill="url(#lg)"/><circle cx="20" cy="13.5" r="3.2" fill="#F1C400"/></svg>`;
@@ -868,7 +981,7 @@ const schoolArt = s => scene(s.color, s.id);
 let SIM;
 const blank = () => ({name:'', nationality:'', gender:'', ethnicity:'', test:'gmat', score:'', gpaScale:'4', gpa:'', years:'', industry:'', resume:'', focus:[], goal:'', tuition:'', sponsor:'', legacy:'', legacySchool:''});
 const fresh = () => ({ screen:'welcome', tab:'home', profile:blank(), selected:[], expanded:false, query:'', results:null, schoolId:null, ob:null, sugLogged:false, program:'all', comm:null, threadId:null, checks:{}, outcomes:{}, calib:0,
-  plan:{}, planSchool:null, work:null, chats:{}, uploads:{}, reviews:{}, advPick:null, admitId:null, pane:'advice' });
+  plan:{}, planSchool:null, work:null, chats:{}, uploads:{}, drafts:{}, reviews:{}, advPick:null, admitId:null, pane:'advice' });
 let S = fresh();
 let VT = null;   // when set, screens render into this element (the school pane) instead of the whole view
 const $ = s => (VT && VT.querySelector(s)) || document.querySelector(s);
@@ -1521,7 +1634,9 @@ function planTeaser(s){
     <button class="btn soft" id="toplan" style="margin-top:12px;height:46px;font-size:14px">${ic('grid',2)}${esc(fill(P.school_cta, v))}</button></div>`;
 }
 /* Assistant workspace: its own screen on a phone, inside the school pane in the split web view. */
-const openWork = (id, key, from) => { S.work = {id, key, from}; if (split() && S.screen === 'list') { S.schoolId = id; S.pane = 'work'; render(); } else go('work'); };
+const openWork = (id, key, from) => { S.work = {id, key, from}; if (split() && S.screen === 'list' && !isWriting(workItem())) { S.schoolId = id; S.pane = 'work'; render(); } else go('work'); };
+/* The plan item the workspace is open on. Writing items (the Essay Coach) open full screen as the writing studio, also on the web. */
+const workItem = () => S.work && S.plan[S.work.id] ? S.plan[S.work.id].find(x => x.key === S.work.key) : null;
 
 /* ===== web: My list and Plan combined. The chosen school opens in a pane on the right with two tabs,
    Diagnosis (the school advice screen, rendered into the pane) and Plan. Phone view keeps separate screens. ===== */
@@ -1535,7 +1650,7 @@ function fillPane(){
   const pane = document.querySelector('#pane'), id = S.schoolId, P = SIM.plan;
   if (!id || !S.selected.includes(id)) { S.schoolId = null; pane.dataset.id = '';
     pane.dataset.mode = ''; pane.innerHTML = `<div class="emptystate"><div class="ill">${scene('#34457A','pane','tower')}</div><h2 class="h2">${esc(P.pane_title)}</h2><p class="p">${esc(P.pane_sub)}</p></div>`; return; }
-  if (S.pane === 'work' && !(S.work && S.work.id === id)) S.pane = 'plan';
+  if (S.pane === 'work' && !(S.work && S.work.id === id && !isWriting(workItem()))) S.pane = 'plan';
   pane.dataset.id = id + '|' + S.pane; pane.dataset.mode = S.pane;
   if (S.pane === 'work') { VT = pane; try { screens.work(); } finally { VT = null; } return; }
   VT = pane; try { screens.advice(); } finally { VT = null; }
@@ -1589,6 +1704,7 @@ screens.work = function(){
   setStatus(false);
   const {id, key, from} = S.work, s = school(id), a = S.plan[id].find(x => x.key === key), W = SIM.assistants, A = W.coaches[a.assistant], ck = id + '|' + key;
   const v = {name:S.profile.name || 'there', school:s.name, short:s.short, median:s.gmat, essayPrompt:a.prompt || s.requirements.essays[0].prompt, wordLimit:a.words || s.requirements.essays[0].words, leadStory:SIM.diagnosis.lead_story, assistant:A.name, title:a.title, recommenders:plural(s.requirements.recommenders, 'recommender')};
+  if (isWriting(a)) return studio({id, key, from, s, a, W, A, ck, v});      // essays, resume, short answers, waitlist letter
   const up = S.uploads[ck], need = !!A.requires_upload && !up, live = !!a.assistant && LLM.live;
   if (!S.chats[ck]) { S.chats[ck] = [{who:'ai', text:fill(live ? A.live_intro || (a.prompt ? W.live.intro : W.live.intro_task) : A.intro, v)}]; log('ai', `${A.name} opened`, `${s.short}: ${a.title}`); }
   V().innerHTML = `<div class="nav" style="height:96px;align-items:flex-end"><button class="circle-btn flat" id="bk" aria-label="Back">${ic('back',2.2)}</button>${schoolChip(id)}<span style="width:36px"></span></div>
@@ -1645,6 +1761,370 @@ screens.work = function(){
   $('#complete').onclick = () => { a.done = true; log('user','Marked plan item complete', `${s.short}: ${a.title}`); log('data','Plan progress', {school:s.short, item:key, done:true}); back(); toast(esc(fill(W.done_toast, {title:a.title})), 'check'); };
   $('#toadv').onclick = () => { log('user','Asked for advisor review from workspace', `${s.short}: ${a.title}`); S.advPick = ck; go('advisor'); };
 };
+
+/* ===================== Writing studio =====================
+   Every Essay Coach item (the essays, the resume, short answers, a waitlist letter) opens as a live document beside the
+   coach, like a shared doc. The draft is plain text, one line per paragraph, in S.drafts; it is what the coach reads.
+   Each Before:/After: pair in a coach reply becomes a tracked edit in the draft (old text struck through, new text in
+   green) to accept or dismiss there or in the chat, quoted passages get the number of the point that quotes them, and
+   selecting text asks the coach about it. Edits are read from the replies, so only their status is stored (msg.ed).
+   Copy and the sample-reply rules are SIM.assistants.studio. */
+const isWriting = a => !!a && a.assistant === 'essay';
+const drafts = () => S.drafts || (S.drafts = {});
+const draftWords = ck => wordsIn((drafts()[ck] || {}).text) || ((S.uploads || {})[ck] || {}).words || 0;
+const hasDraft = ck => draftWords(ck) > 0;
+const b64text = t => { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+/* The draft as the file the coach reads (both servers read .txt), or null while the page is empty. */
+function draftDoc(ck){
+  const d = drafts()[ck], t = d && (d.text || '').trim(), up = (S.uploads || {})[ck]; if (!t) return null;
+  return {name:(d.name || (up && up.name) || 'draft').replace(/\.\w+$/, '') + '.txt', data:b64text(t.replace(/\n+/g, '\n\n'))};
+}
+const STUDIO = {cur:null, streams:new Set(), parse:new WeakMap(), nm:{t:null}};
+const stRedraw = ck => { if (STUDIO.cur && STUDIO.cur.ck === ck) STUDIO.cur.redraw(); };
+document.addEventListener('selectionchange', () => { if (STUDIO.cur) STUDIO.cur.sel(); });
+
+/* Matching the coach's quotes to the draft, ignoring case, curly quotes, dashes and spacing. m maps each normalized
+   character back to its index in the original text. findSpan returns [start, end) in the draft, or null. */
+function nmap(s){
+  let o = ''; const m = [];
+  for (let i = 0; i < s.length; i++){
+    let c = s[i];
+    if (/\s/.test(c)) { if (!o || o.endsWith(' ')) continue; c = ' '; }
+    else if (/[‘’‚‛′`]/.test(c)) c = "'"; else if (/[“”„‟″]/.test(c)) c = '"'; else if (/[‐‑‒–—―−]/.test(c)) c = '-'; else if (c === '…') c = '...';
+    for (const ch of c.toLowerCase()) { o += ch; m.push(i); }
+  }
+  return {s:o, m};
+}
+const nmapDoc = t => STUDIO.nm.t === t ? STUDIO.nm : (STUDIO.nm = {t, ...nmap(t)});
+function findSpan(text, needle){
+  if (!text || !needle) return null;
+  const D = nmapDoc(text), n = nmap(String(needle).replace(/\*\*/g, '').trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '')).s.trim().replace(/^\.\.\.\s*|\s*\.\.\.$/g, '');
+  if (n.length < 6) return null;
+  const at = (i, len) => [D.m[i], D.m[i + len - 1] + 1];
+  let i = D.s.indexOf(n); if (i >= 0) return at(i, n.length);
+  const n2 = n.replace(/[\s.,;:!?'"-]+$/, ''); if (n2.length >= 6 && (i = D.s.indexOf(n2)) >= 0) return at(i, n2.length);
+  const parts = n.split(/\s*\.\.\.\s*/).filter(p => p.length >= 6), last = parts[parts.length - 1];       // "start of it ... end of it"
+  if (parts.length > 1) { const a0 = D.s.indexOf(parts[0]), b0 = a0 < 0 ? -1 : D.s.indexOf(last, a0 + parts[0].length); if (b0 >= 0 && b0 - a0 < 800) return [D.m[a0], D.m[b0 + last.length - 1] + 1]; }
+  return null;
+}
+const quotesIn = s => [...String(s).matchAll(/["“]([^"“”\n]{6,500}?)["”]/g)].map(m => m[1]);
+const phs = h => h.replace(/\[[^\]\n]{1,40}\]/g, x => `<span class="ph">${x}</span>`);      // [placeholders] the candidate fills in
+
+/* A coach reply as blocks: paragraphs, numbered points (with their A/B/C options and Before/After edits) and the closing
+   question. An edit is usable (ok) once its After: line is complete, so edits can land in the draft while the reply streams. */
+function parseCoach(text, complete){
+  const L = String(text || '').replace(/\r/g, '').split('\n'), out = {blocks:[], edits:[]};
+  const clean = x => (x || '').replace(/\*\*|__/g, '').replace(/^#{1,6}\s+/, '').replace(/^\s*[-•*]\s+(?=(before|after)\s*:)/i, '').trim();
+  const unq = x => x.trim().replace(/^["“'‘]+|["”'’]+$/g, '').trim();
+  const next = k => { while (++k < L.length && !clean(L[k])); return k; };
+  let pt = null, gap = false, rich = false;
+  const push = b => (pt ? pt.items : out.blocks).push(b);
+  for (let k = 0; k < L.length; k++){
+    const l = clean(L[k]); if (!l) { gap = true; continue; }
+    let m;
+    if ((m = l.match(/^(\d{1,2})[.)]\s+(.+)$/))) { pt = {k:'pt', n:+m[1], items:[{k:'p', t:m[2]}]}; out.blocks.push(pt); gap = rich = false; continue; }
+    if ((m = l.match(/^before\s*:\s*(.*)$/i))) { let b = m[1]; if (!b.trim()) { k = next(k); b = clean(L[k]); }
+      out.edits.push({before:unq(b), after:null, ok:false}); push({k:'edit', i:out.edits.length - 1}); rich = true; gap = false; continue; }
+    if ((m = l.match(/^after\s*:\s*(.*)$/i))) { const e = out.edits[out.edits.length - 1]; let x = m[1]; if (!x.trim()) { k = next(k); x = clean(L[k]); }
+      if (e && e.after === null) { e.after = unq(x); e.ok = e.before.length > 3 && !!e.after && e.after !== e.before && (complete || k < L.length - 1); } else push({k:'p', t:l});
+      rich = true; gap = false; continue; }
+    if ((m = l.match(/^([A-C])[.)]\s+(.+)$/))) { push({k:'opt', l:m[1], t:m[2]}); rich = true; gap = false; continue; }
+    if (pt && gap && rich) pt = null;                // a plain paragraph after a point's options or edit: the closing question
+    push({k:'p', t:l}); gap = false;
+  }
+  return out;
+}
+const parsed = m => { const c = !m.stream, h = STUDIO.parse.get(m); if (h && h.t === m.text && h.c === c) return h.v; const v = parseCoach(m.text, c); STUDIO.parse.set(m, {t:m.text, c, v}); return v; };
+
+/* Sample replies (no live model): SIM's rules suggest edits on real sentences of the draft. */
+function simRewrite(x){
+  let o = x, why = '';
+  (SIM.assistants.studio.sim_rules || []).forEach(r => { const re = new RegExp(r.find, 'gi'); if (re.test(o)) { o = o.replace(re, r.replace); why = why || r.why; } });
+  o = o.replace(/\s{2,}/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+  if (/^[^A-Za-z]*[A-Z]/.test(x)) o = o.replace(/^([^A-Za-z]*)([a-z])/, (_, p, c) => p + c.toUpperCase());     // keep the capital after a bullet or quote
+  return o && o !== x.trim() ? {after:o, why} : null;
+}
+function simEdits(text){
+  const out = [], max = SIM.assistants.studio.sim_max || 3;
+  for (const p of text.split('\n')) for (const x of (p.match(/[^.!?]+[.!?]+["”’']?|[^.!?]+$/g) || [])) {
+    const t = x.trim(); if (out.length >= max || wordsIn(t) < 4) continue; const r = simRewrite(t); if (r) out.push({before:t, ...r}); }
+  return out;
+}
+
+/* The editor's text: one line per paragraph. Suggested new text (.sg-new) is not part of the draft until accepted. */
+function docRead(el){
+  let out = '';
+  const walk = n => {
+    if (n.nodeType === 3) { out += n.nodeValue; return; }
+    if (n.nodeType !== 1 || n.classList.contains('sg-new')) return;
+    if (n.tagName === 'BR') { out += '\n'; return; }
+    const blk = /^(P|DIV|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(n.tagName);
+    if (blk && out && !out.endsWith('\n')) out += '\n';
+    n.childNodes.forEach(walk);
+    if (blk && !out.endsWith('\n')) out += '\n';
+  };
+  el.childNodes.forEach(walk);
+  return out.replace(/ /g, ' ').replace(/\n$/, '');
+}
+/* Keep the caret (paragraph, offset) when the draft is redrawn under the cursor, for example when an edit lands mid-typing. */
+function caretGet(el){
+  const sl = getSelection(); if (!sl.rangeCount) return null; const r = sl.getRangeAt(0); if (!el.contains(r.endContainer)) return null;
+  let b = r.endContainer; while (b && b.parentNode !== el) b = b.parentNode; if (!b) return null;
+  const pre = document.createRange(); pre.selectNodeContents(b); pre.setEnd(r.endContainer, r.endOffset);
+  const box = document.createElement('div'); box.appendChild(pre.cloneContents()); box.querySelectorAll('.sg-new').forEach(x => x.remove());
+  return {pi:[...el.childNodes].indexOf(b), off:box.textContent.length};
+}
+function caretSet(el, c){
+  const p = el.children[Math.min(c.pi, el.children.length - 1)]; if (!p) return;
+  const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('.sg-new') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const r = document.createRange(); let left = c.off, n, last = null;
+  while ((n = w.nextNode())) { last = n; if (left <= n.nodeValue.length) break; left -= n.nodeValue.length; }
+  if (n) r.setStart(n, left); else if (last) r.setStart(last, last.nodeValue.length); else r.setStart(p, 0);
+  r.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+}
+/* Draft text to editor HTML. ov: non-overlapping marks inside one paragraph each (sg edit, cm comment, fl flash, ph placeholder). */
+function docHTML(text, ov){
+  let off = 0;
+  return text.split('\n').map(p => {
+    const ps = off, pe = off + p.length; off = pe + 1; let h = '', i = ps;
+    ov.filter(x => x.s >= ps && x.e <= pe).forEach(x => { h += esc(text.slice(i, x.s)); const t = esc(text.slice(x.s, x.e)); i = x.e;
+      h += x.k === 'sg' ? `<span class="sg" data-sg="${x.id}"><span class="sg-old">${t}</span><span class="sg-new" contenteditable="false">${phs(esc(x.after))}</span></span>`
+        : x.k === 'cm' ? `<mark class="cmk" data-n="${x.n}">${phs(t)}</mark>` : x.k === 'fl' ? `<span class="flash">${phs(t)}</span>` : `<span class="ph">${t}</span>`; });
+    return `<p>${h + esc(text.slice(i, pe)) || '<br>'}</p>`;
+  }).join('');
+}
+
+function studio({id, key, from, s, a, W, A, ck, v}){
+  const T = W.studio, live = LLM.live, d = drafts()[ck] || (drafts()[ck] = {text:'', name:''});
+  if (!S.chats[ck]) { S.chats[ck] = [{who:'ai', text:fill(a.prompt ? T.intro : T.intro_task, v)}]; log('ai', `${A.name} opened`, `${s.short}: ${a.title}`); }
+  const chat = S.chats[ck];
+  chat.forEach(m => { if (m.stream && (m.llm || m.err || !STUDIO.streams.has(m))) { delete m.stream; STUDIO.streams.delete(m); } });   // replies that finished while away
+  const tab = S.stTab === 'coach' ? 'coach' : 'doc', due = fill(W.due, {school:s.name, date:dFmt(a.date)});
+  const tools = [['docBtn','upload',T.upload], ['cpBtn','copy',T.copy], ['toadv','users',T.review]].map(([i, n, l]) => `<button class="ibtn" id="${i}" title="${esc(l)}" aria-label="${esc(l)}">${ic(n,2)}<span class="lbl">${esc(l)}</span></button>`).join('');
+  V().innerHTML = `<div class="studio" data-tab="${tab}">
+    <header class="st-top">
+      <button class="circle-btn flat st-bk" id="bk" aria-label="Back">${ic('back',2.2)}</button>
+      <div class="st-ttl"><div class="st-k">${schoolChip(id)}<span class="cap">${esc(due)}</span></div><h1 title="${esc(a.title)}">${esc(a.title)}</h1></div>
+      <div class="st-tools"><span class="st-saved" id="stSaved" aria-live="polite">${ic('check',2.6)}${esc(T.saved)}</span>${tools}
+        <button class="ibtn dark ${a.done ? 'done' : ''}" id="complete" title="${esc(a.done ? T.done : T.complete)}" aria-label="${esc(a.done ? T.done : T.complete)}">${ic('check',2.4)}<span class="lbl">${esc(a.done ? T.done : T.complete)}</span></button></div>
+      <div class="seg st-tabs" role="tablist"><button role="tab" data-stt="doc" aria-pressed="${tab === 'doc'}">${esc(T.tab_doc)}<i class="st-badge" id="bdDoc"></i></button><button role="tab" data-stt="coach" aria-pressed="${tab === 'coach'}">${esc(T.tab_coach)}<i class="st-badge dot" id="bdCoach" hidden></i></button></div>
+    </header>
+    <input type="file" id="docUp" accept=".txt,.md,.pdf,.doc,.docx" hidden>
+    <div class="st-body">
+      <section class="st-doc" aria-label="${esc(T.tab_doc)}"><div class="st-docsc" id="docsc">
+        <article class="page" id="page">
+          <div class="qcard" role="note" aria-label="${esc(a.prompt ? W.prompt_label : T.task_head)}"><div class="cap"><b>${esc(a.prompt ? fill(W.prompt_head, {short:s.short}) : T.task_head)}</b>${a.prompt ? `<span>${esc(fill(W.word_limit, {wordLimit:a.words}))}</span>` : ''}</div><p>${esc(a.prompt || a.title)}</p></div>
+          <div class="pg-meta"><span class="wmeter" id="wm"></span><span class="presence" id="pres" hidden>${ic('sparkle',2)}<span></span><i></i></span></div>
+          <div class="sgbar" id="sgbar" hidden></div>
+          <div class="doc-wrap"><div class="doc-ph" id="docPh">${esc(T.doc_ph)}</div><div class="doc" id="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(a.title)}" spellcheck="true"></div></div>
+        </article>
+        <div class="selbub" id="selbub" hidden><button data-sel="improve">${ic('sparkle',2)}${esc(T.improve)}</button><button data-sel="ask">${ic('chat',2)}${esc(T.ask)}</button></div>
+        <div class="sgpop" id="sgpop" hidden></div>
+      </div></section>
+      <aside class="st-chat" aria-label="${esc(A.name)}">
+        <div class="st-chat-hd"><span class="cav2">${ic('sparkle',2)}</span><div><b>${esc(A.name)}</b><div class="livetag ${live ? 'on' : ''}"><i></i>${live ? `${esc(fill(W.live.badge, {model:''})).trim()} <select id="llmPick" aria-label="${esc(W.live.model_label)}">${LLM.models.map(m => `<option value="${esc(m.id)}" ${m.id === LLM.model ? 'selected' : ''} ${m.ready ? '' : 'disabled'}>${esc(m.label)}${m.ready ? '' : ' (no key)'}</option>`).join('')}</select>` : `<span>${esc(W.live.offline)}</span>`}</div></div></div>
+        <div class="st-msgs" id="msgs"><div id="chat"></div></div>
+        <div class="sugs">${(W.suggestions[key] || W.suggestions.essay).map(t => `<button class="chip sug" data-sug="${esc(t)}">${esc(fill(t, v))}</button>`).join('')}</div>
+        <div class="composer"><input id="cm" placeholder="${esc(fill(W.input_ph, v))}" aria-label="${esc(fill(W.input_ph, v))}" autocomplete="off"><button id="send" aria-label="Send" disabled>${ic('send',2)}</button></div>
+      </aside>
+    </div></div>`;
+  const R = V().querySelector('.studio'), q = x => R.querySelector(x), ed = q('#doc'), docsc = q('#docsc'), msgs = q('#msgs'), cm = q('#cm'), send = q('#send');
+  let flash = null, sigDrawn = null, unseen = chat.length === 1 && !S.stSeen, edLogged = false, saveT2 = null;
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch(e) {}
+  const busy = () => chat.some(m => m.stream);
+  const wide = () => getComputedStyle(q('.st-tabs')).display === 'none';      // draft and coach side by side
+  const back = () => from === 'advisor' ? go('advisor') : from === 'essays' ? go('essays', {tab:'essays'}) : goPlan(id);
+
+  /* Marks drawn in the draft: pending edits from any reply, the latest reviewed points' quotes, a flash, placeholders. */
+  const latestPoints = () => { for (let i = chat.length - 1; i >= 0; i--) { const m = chat[i]; if (m.who === 'ai' && !m.err && m.text && parsed(m).blocks.some(b => b.k === 'pt')) return i; } return -1; };
+  const overlays = text => {
+    const o = [];
+    chat.forEach((m, mi) => { if (m.who !== 'ai' || m.err || !m.text) return;
+      parsed(m).edits.forEach((e, ei) => { if (!e.ok || (m.ed || {})[ei]) return; const r = findSpan(text, e.before); if (r) o.push({s:r[0], e:r[1], k:'sg', id:mi + ':' + ei, after:e.after, pr:0}); }); });
+    const li = latestPoints();
+    if (li >= 0) parsed(chat[li]).blocks.filter(b => b.k === 'pt').forEach(b => { for (const it of b.items) { if (it.k !== 'p') continue;
+      const r = quotesIn(it.t).map(x => findSpan(text, x)).find(Boolean); if (r) { o.push({s:r[0], e:r[1], k:'cm', n:b.n, pr:2}); return; } } });
+    if (flash) o.push({s:flash[0], e:flash[1], k:'fl', pr:1});
+    for (const m of text.matchAll(/\[[^\]\n]{1,40}\]/g)) o.push({s:m.index, e:m.index + m[0].length, k:'ph', pr:3});
+    const keep = [];
+    o.sort((x, y) => x.pr - y.pr || x.s - y.s).forEach(x => { if (x.e > x.s && !text.slice(x.s, x.e).includes('\n') && !keep.some(y => x.s < y.e && y.s < x.e)) keep.push(x); });
+    return keep.sort((x, y) => x.s - y.s);
+  };
+  const pending = () => overlays(d.text).filter(x => x.k === 'sg');
+  const drawDoc = force => {
+    const ov = overlays(d.text), sig = ov.map(x => x.k + (x.id || x.n || '') + ':' + d.text.slice(x.s, x.e)).join('|');
+    if (!force && sig === sigDrawn) return; sigDrawn = sig;
+    const c = document.activeElement === ed && caretGet(ed);
+    ed.innerHTML = docHTML(d.text, ov); flash = null;
+    if (c) caretSet(ed, c);
+  };
+  const meta = () => {
+    const n = wordsIn(d.text), lim = a.prompt ? a.words : 0, wm = q('#wm');
+    wm.innerHTML = lim ? `<b>${esc(fill(T.words_of, {n, limit:lim}))}</b>${n > lim ? `<em>${esc(fill(T.over, {n:n - lim}))}</em>` : ''}<span class="wbar"><i style="width:${Math.min(100, n / lim * 100)}%"></i></span>` : `<b>${esc(fill(T.words, {n}))}</b>`;
+    wm.classList.toggle('over', !!lim && n > lim);
+    q('#docPh').hidden = !!d.text.trim();
+    const pn = pending().length, bar = q('#sgbar');
+    bar.hidden = !pn; bar.innerHTML = pn ? `${ic('edit',2)}<span>${esc(pn === 1 ? T.pending_one : fill(T.pending, {n:pn}))}</span><button data-all="ok">${esc(T.accept_all)}</button><button data-all="no">${esc(T.reject_all)}</button>` : '';
+    q('#bdDoc').textContent = pn || '';
+    q('#bdCoach').hidden = !unseen;
+    q('#complete').disabled = a.done || (!!A.requires_upload && !hasDraft(ck));
+  };
+  const modelOf = m => m.llm && m.model ? (LLM.models.find(x => x.id === m.model) || {}).label || m.model : '';
+  /* Prose with the coach's quotes linked to the draft (when they are in it) and [placeholders] marked. */
+  const rt = (x, text) => { let o = '', i = 0; for (const m of String(x).matchAll(/(["“])([^"“”\n]{6,500}?)(["”])/g)) {
+      o += phs(esc(x.slice(i, m.index))); const inner = phs(esc(m[2]));
+      o += findSpan(text, m[2]) ? `<button class="qref" data-q="${esc(m[2])}">“${inner}”</button>` : `“${inner}”`; i = m.index + m[0].length; }
+    return o + phs(esc(x.slice(i))); };
+  const editCard = (m, mi, ei, text) => {
+    const e = parsed(m).edits[ei], st = (m.ed || {})[ei];
+    const state = !e.ok ? 'wip' : st === 'ok' ? 'ok' : st === 'no' ? 'no' : findSpan(text, e.before) ? 'pending' : 'stale';
+    const lbl = {wip:T.st_wip, ok:T.st_ok, no:T.st_no, stale:T.st_stale}[state];
+    const acts = state === 'pending' ? `<button class="sgb ok" data-sga="ok">${ic('check',2.6)}${esc(T.accept)}</button><button class="sgb" data-sga="no">${esc(T.reject)}</button><button class="sgb ghost" data-sga="show">${esc(T.show)}</button>`
+      : state === 'ok' ? `<button class="sgb" data-sga="undo">${esc(T.undo)}</button>` : state === 'no' ? `<button class="sgb" data-sga="restore">${esc(T.restore)}</button>`
+      : state === 'stale' ? `<button class="sgb" data-sga="copy">${ic('copy',2)}${esc(T.copy_after)}</button>` : '';
+    return `<div class="sgc" data-st="${state}" data-sgk="${mi}:${ei}"><div class="sgc-hd">${ic('edit',2.2)}${esc(T.edit_label)}${lbl ? `<span class="sgc-st">${esc(lbl)}</span>` : ''}</div><del>${phs(esc(e.before))}</del>${e.after !== null ? `<ins>${phs(esc(e.after))}</ins>` : ''}${acts ? `<div class="sgc-acts">${acts}</div>` : ''}</div>`;
+  };
+  const reply = (m, mi, text) => { const blk = b => b.k === 'p' ? `<p>${rt(b.t, text)}</p>` : b.k === 'opt' ? `<div class="cr-opt"><b>${b.l}</b><span>${rt(b.t, text)}</span></div>`
+      : b.k === 'edit' ? editCard(m, mi, b.i, text) : `<div class="cr-pt" data-pt="${b.n}"><span class="cr-n">${b.n}</span><div>${b.items.map(blk).join('')}</div></div>`;
+    return `<div class="cr">${parsed(m).blocks.map(blk).join('')}</div>`; };
+  const drawChat = () => { const text = d.text, li = latestPoints();
+    q('#chat').innerHTML = chat.map((m, mi) => m.who === 'me' ? `<div class="msg me"><div class="bub">${rt(m.text, text)}</div></div>`
+      : `<div class="msg ai ${mi === li ? 'anch' : ''}"><div class="who"><span class="cav2 sm">${ic('sparkle',2)}</span><b>${esc(A.name)}</b>${modelOf(m) ? `<span>· ${esc(modelOf(m))}</span>` : ''}</div>
+        ${m.wait ? `<p class="cr-wait">${esc(A.thinking || W.live.thinking)}<i></i></p>` : m.err ? `<p class="cr-err">${esc(m.text)}</p>` : reply(m, mi, text)}</div>`).join(''); };
+  const presence = () => { const last = chat[chat.length - 1], b = busy(), p = q('#pres');
+    p.hidden = !b; q('#page').classList.toggle('reading', b && !!(last && last.wait));
+    if (b) p.querySelector('span').textContent = fill(last && last.wait ? T.presence_read : T.presence_write, {assistant:A.name}); };
+  const redraw = force => {
+    if (!document.contains(ed)) return;
+    const near = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 140;
+    if (!wide() && R.dataset.tab === 'doc' && chat.length && chat[chat.length - 1].who === 'ai' && busy()) unseen = true;
+    drawChat(); drawDoc(); presence(); meta();
+    if (force || near) msgs.scrollTop = 1e6;
+  };
+  const setTab = t => { R.dataset.tab = t; S.stTab = t; R.querySelectorAll('[data-stt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stt === t)); if (t === 'coach') { unseen = false; S.stSeen = true; msgs.scrollTop = 1e6; } meta(); };
+  const savedTick = () => { const el = q('#stSaved'); el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600); };
+  const commit = () => { scheduleSave(); savedTick(); };
+  STUDIO.cur = {ck, redraw:() => redraw(), sel:() => selCheck()};
+
+  /* Accept, dismiss, undo or restore one suggested edit. k is "message index:edit index". */
+  const act = (k, what, quiet) => {
+    const [mi, ei] = k.split(':').map(Number), m = chat[mi], e = m && parsed(m).edits[ei]; if (!e) return;
+    m.ed = m.ed || {}; hidePop();
+    const outcome = action => log('data','Coach edit outcome (training data)', {school:s.short, item:key, action, model:m.model || 'sample', before_words:wordsIn(e.before), after_words:wordsIn(e.after)});
+    if (what === 'show') { setTab('doc'); return showEdit(k); }
+    if (what === 'copy') return copyText(e.after, false);      // the sentence changed since: copy the suggestion instead
+    if (what === 'ok') { const r = findSpan(d.text, e.before); if (!r) { if (!quiet) { toast(esc(T.st_stale), 'info'); redraw(); } return; }
+      d.text = d.text.slice(0, r[0]) + e.after + d.text.slice(r[1]); m.ed[ei] = 'ok'; flash = [r[0], r[0] + e.after.length];
+      log('user','Accepted coach edit', `${s.short}: ${e.after}`); outcome('accepted'); }
+    if (what === 'no') { m.ed[ei] = 'no'; log('user','Dismissed coach edit', `${s.short}: ${e.after}`); outcome('dismissed'); }
+    if (what === 'undo') { const r = findSpan(d.text, e.after); if (r) d.text = d.text.slice(0, r[0]) + e.before + d.text.slice(r[1]); delete m.ed[ei]; log('user','Undid coach edit', s.short); outcome('undone'); }
+    if (what === 'restore') delete m.ed[ei];
+    if (quiet) return;
+    commit(); drawDoc(true); drawChat(); meta();
+    if (what === 'ok') { const f = ed.querySelector('.flash'); if (wide() || R.dataset.tab === 'doc') { if (f) f.scrollIntoView({block:'center', behavior:'smooth'}); } else toast(esc(T.accepted_toast), 'check'); }
+  };
+  const showEdit = k => { const el = ed.querySelector(`[data-sg="${k}"]`); if (!el) return toast(esc(T.st_stale), 'info');
+    el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('pulse'); setTimeout(() => { el.classList.remove('pulse'); openPop(el); }, 450); };
+  const showSpan = r => { if (!r) return toast(esc(T.st_stale), 'info'); setTab('doc'); flash = r; sigDrawn = null; drawDoc(true); const f = ed.querySelector('.flash'); if (f) f.scrollIntoView({block:'center', behavior:'smooth'}); };
+  const showAnchor = n => { setTab('doc'); const el = ed.querySelector(`.cmk[data-n="${n}"]`); if (!el) return; el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); };
+  const focusPoint = n => { setTab('coach'); const el = q(`.msg.anch .cr-pt[data-pt="${n}"]`); if (!el) return; el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1800); };
+  const copyText = (t, whole) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(esc(whole ? fill(T.copied, {n:wordsIn(t)}) : T.copied_edit), 'check'), () => toast('Select the text and copy it.', 'info'));
+
+  /* The popover for a suggested edit clicked in the draft. */
+  const pop = q('#sgpop'), hidePop = () => { pop.hidden = true; ed.querySelectorAll('.sg.on').forEach(x => x.classList.remove('on')); };
+  const place = (el, r, below) => { const b = docsc.getBoundingClientRect();
+    el.style.left = Math.max(8, Math.min(r.left - b.left + r.width / 2 - el.offsetWidth / 2, docsc.clientWidth - el.offsetWidth - 8)) + 'px';
+    el.style.top = (below ? r.bottom - b.top + docsc.scrollTop + 8 : r.top - b.top + docsc.scrollTop - el.offsetHeight - 8) + 'px'; };
+  const openPop = el => { const k = el.dataset.sg, [mi, ei] = k.split(':').map(Number), e = parsed(chat[mi]).edits[ei]; hidePop(); el.classList.add('on');
+    pop.innerHTML = `<div class="sgc-hd">${ic('sparkle',2.2)}${esc(fill(T.from_coach, {assistant:A.name}))}</div><div class="sgc" style="border:0;padding:0;margin:0"><ins>${phs(esc(e.after))}</ins><div class="sgc-acts" data-sgk="${k}"><button class="sgb ok" data-sga="ok">${ic('check',2.6)}${esc(T.accept)}</button><button class="sgb" data-sga="no">${esc(T.reject)}</button></div></div>`;
+    pop.hidden = false; place(pop, el.getBoundingClientRect(), true); };
+  pop.addEventListener('mousedown', e => e.preventDefault());
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-sga]'); if (b) act(b.closest('[data-sgk]').dataset.sgk, b.dataset.sga); });
+
+  /* Select text in the draft: Improve asks the coach for a rewrite of it, Ask quotes it in the message box. */
+  const bub = q('#selbub'), hideBub = () => { bub.hidden = true; };
+  const selCheck = () => { if (!document.contains(ed)) return;
+    const sl = getSelection(); if (!sl.rangeCount || sl.isCollapsed || !ed.contains(sl.anchorNode) || !ed.contains(sl.focusNode)) return hideBub();
+    const t = sl.toString().trim(); if (t.length < 3 || t.length > 700) return hideBub();
+    bub.dataset.t = t; bub.querySelector('[data-sel=improve]').hidden = t.includes('\n'); bub.hidden = false; place(bub, sl.getRangeAt(0).getBoundingClientRect(), false); };
+  bub.addEventListener('mousedown', e => e.preventDefault());
+  bub.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { const t = bub.dataset.t; hideBub(); getSelection().removeAllRanges();
+    if (b.dataset.sel === 'improve') { log('user','Asked coach to improve a passage', t); ask(fill(T.improve_msg, {text:t}), {improve:t}); }
+    else { cm.value = fill(T.ask_prefix, {text:t.length > 160 ? t.slice(0, 157) + '...' : t}); send.disabled = false; setTab('coach'); cm.focus(); } });
+
+  /* Typing: the text is read on every keystroke (nothing is lost if the screen redraws); saving and the meters wait a moment. */
+  ed.addEventListener('input', () => {
+    if (!ed.firstElementChild || [...ed.childNodes].some(n => n.nodeType === 3 && n.nodeValue)) { const t0 = docRead(ed); ed.innerHTML = docHTML(t0, []); const ls = t0.split('\n'); caretSet(ed, {pi:ls.length - 1, off:ls[ls.length - 1].length}); }
+    d.text = docRead(ed); d.at = Date.now(); q('#docPh').hidden = !!d.text.trim(); hidePop();
+    clearTimeout(saveT2); saveT2 = setTimeout(() => { meta(); commit(); if (!edLogged && d.text.trim()) { edLogged = true; log('user','Edited draft in the writing studio', `${s.short}: ${a.title}`); } }, 400);
+  });
+  ed.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData.getData('text/plain') || '').replace(/\r/g, '').replace(/\n[ \t]*\n+/g, '\n'); document.execCommand('insertText', false, t); });
+  ed.addEventListener('click', e => { const sg = e.target.closest('.sg'); if (sg) return openPop(sg); const mk = e.target.closest('.cmk'); if (mk) return focusPoint(+mk.dataset.n); hidePop(); });
+  R.addEventListener('keydown', e => { if (e.key === 'Escape') { hidePop(); hideBub(); } });
+  q('#sgbar').addEventListener('click', e => { const b = e.target.closest('[data-all]'); if (!b) return;
+    const ids = pending().map(x => x.id); ids.forEach(k => act(k, b.dataset.all, true)); log('user', b.dataset.all === 'ok' ? 'Accepted all coach edits' : 'Dismissed all coach edits', `${s.short}: ${ids.length}`);
+    commit(); sigDrawn = null; drawDoc(true); drawChat(); meta(); });
+  q('#chat').addEventListener('click', e => {
+    const b = e.target.closest('[data-sga]'); if (b) return act(b.closest('[data-sgk]').dataset.sgk, b.dataset.sga);
+    const qr = e.target.closest('.qref'); if (qr) return showSpan(findSpan(d.text, qr.dataset.q));
+    const pt = e.target.closest('.msg.anch .cr-pt'); if (pt && !e.target.closest('button')) return showAnchor(+pt.dataset.pt);
+  });
+  R.querySelectorAll('[data-stt]').forEach(b => b.onclick = () => setTab(b.dataset.stt));
+
+  /* Sending: the live model streams into the reply (essay_server.py or the Worker); sample replies are typed out the same way. */
+  const ask = (text, o = {}) => {
+    text = text.trim(); if (!text || busy()) return;
+    hideBub(); chat.push({who:'me', text}); cm.value = ''; send.disabled = true; log('user', `Asked ${A.name}`, text);
+    const msg = {who:'ai', text:'', wait:true, stream:true}; chat.push(msg); STUDIO.streams.add(msg); redraw(true);
+    const done = () => { delete msg.stream; STUDIO.streams.delete(msg); };
+    if (live) return coachReply(ck, {assistant:a.assistant, name:A.name, school:s.name, short:s.short, item:key, title:a.title, due:a.date, deadline:s.deadline, prompt:a.prompt || '', wordLimit:a.prompt ? a.words : '', median:s.gmat, recommenders:s.requirements.recommenders},
+      msg, () => { if (msg.llm || msg.err) { done(); scheduleSave(); } stRedraw(ck); });
+    const full = simReply(text, o); let i = 0;
+    setTimeout(function tick(){ msg.wait = false; i = Math.min(full.length, i + 7 + Math.floor(Math.random() * 6)); msg.text = full.slice(0, i);
+      if (i >= full.length) { done(); log('ai', `${A.name} reply`, full); scheduleSave(); } stRedraw(ck); if (i < full.length) setTimeout(tick, 18); }, 700);
+  };
+  const simReply = (text, o) => {
+    if (o.improve) { const r = simRewrite(o.improve); return fill(T.sim_improve, {before:o.improve, after:r ? r.after : o.improve.replace(/[.!?]*\s*$/, '') + T.sim_improve_tail}); }
+    const lower = text.toLowerCase(), wc = draftWords(ck), hit = A.replies.find(r => r.keywords.some(k => lower.includes(k)));
+    if (hit && !wc && hit.reply.includes('{wordCount}')) return T.need_draft;
+    let out = fill(hit ? hit.reply : A.default_reply, {...v, wordCount:wc, minutes:Math.max(1, Math.round(wc / 130))});
+    const E = hit && hit.keywords.includes('review') ? simEdits(d.text) : [];
+    if (E.length) out += '\n\n' + T.sim_head + '\n\n' + E.map((e, i) => `${i + 1}. ${e.why} "${e.before}"\nBefore: ${e.before}\nAfter: ${e.after}`).join('\n\n');
+    return out;
+  };
+  cm.oninput = () => { send.disabled = !cm.value.trim(); };
+  cm.onkeydown = e => { if (e.key === 'Enter' && cm.value.trim()) send.click(); };
+  send.onclick = () => ask(cm.value);
+  R.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { log('user','Used a suggested prompt', b.dataset.sug); ask(b.textContent); });
+  const pick = q('#llmPick'); if (pick) pick.onchange = () => { LLM.model = pick.value; log('user','Picked Essay Coach model', llmName()); };
+
+  /* Upload: the file's text becomes the draft (.txt and .md here; .docx and text PDFs read by the server). */
+  q('#docBtn').onclick = () => q('#docUp').click();
+  q('#docUp').onchange = async e => { const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    let text = '';
+    if (/\.(txt|md)$/i.test(f.name)) text = await f.text();
+    else if (location.protocol !== 'file:') try { const r = await (await fetch('api/essay/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:f.name, data:await b64(f), want_text:true})})).json(); text = r.text || ''; } catch(err) {}
+    text = text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]*\n+/g, '\n').trim();
+    S.uploads[ck] = {name:f.name, words:wordsIn(text) || W.simulated_word_count, data:null};
+    log('user','Uploaded document', `${s.short}: ${f.name}`); log('data','Document captured (training data)', {school:s.short, item:key, file:f.name, words:S.uploads[ck].words});
+    if (!text) { commit(); meta(); return toast(esc(fill(T.unreadable, {file:f.name})), 'info'); }
+    const prev = d.text; d.text = text; d.name = f.name; commit(); setTab('doc'); sigDrawn = null; drawDoc(true); drawChat(); meta();
+    toast(esc(fill(T.loaded, {file:f.name})) + `<button class="tundo">${esc(T.undo)}</button>`, 'check');
+    const u = document.querySelector('.toast .tundo'); if (u) u.onclick = () => { d.text = prev; commit(); sigDrawn = null; drawDoc(true); drawChat(); meta(); u.closest('.toast').remove(); };
+  };
+  q('#cpBtn').onclick = () => { copyText(d.text.trim().replace(/\n+/g, '\n\n'), true); log('user','Copied draft', `${s.short}: ${wordsIn(d.text)} words`); };
+  q('#bk').onclick = () => { STUDIO.cur = null; back(); };
+  q('#complete').onclick = () => { a.done = true; STUDIO.cur = null; log('user','Marked plan item complete', `${s.short}: ${a.title}`); log('data','Plan progress', {school:s.short, item:key, done:true}); back(); toast(esc(fill(W.done_toast, {title:a.title})), 'check'); };
+  q('#toadv').onclick = () => { STUDIO.cur = null; log('user','Asked for advisor review from workspace', `${s.short}: ${a.title}`); S.advPick = ck; go('advisor'); };
+
+  /* An upload from before the studio existed: load its text into the page once. */
+  const up = S.uploads[ck];
+  if (!d.text && up && up.data && !d.tried) { d.tried = true;
+    (/\.(txt|md)$/i.test(up.name) ? Promise.resolve(new TextDecoder().decode(Uint8Array.from(atob(up.data), c => c.charCodeAt(0))))
+      : fetch('api/essay/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:up.name, data:up.data, want_text:true})}).then(r => r.json()).then(r => r.text || '').catch(() => ''))
+      .then(t => { t = t.replace(/\r/g, '').replace(/\n[ \t]*\n+/g, '\n').trim(); if (t && !d.text) { d.text = t; d.name = up.name; commit(); sigDrawn = null; redraw(); } }); }
+  drawChat(); drawDoc(true); presence(); meta(); msgs.scrollTop = 1e6;
+}
 
 /* ===================== Journey: the home dashboard as a roadmap ===================== */
 function storyAns(){ if (!S.story) S.story = {answers:{}, reviewed:false, q:0}; return S.story; }
@@ -1856,9 +2336,9 @@ screens.essays = function(){
   V().innerHTML = `<div class="top-gap"></div><div class="scroll" id="sc">
     <div class="pad"><h1 class="h1">${esc(E.title)}</h1><p class="p" style="margin-top:6px">${esc(rows.length ? E.sub : E.sub_empty)}</p></div>
     ${rows.map(r => `<section class="ess-sch"><div class="ess-hd">${schoolChip(r.s.id)}<span class="cap">${esc(fill(E.due, {date:dFmt(r.items[r.items.length - 1].date)}))}</span></div>
-      ${r.items.map(a => { const up = S.uploads[r.s.id + '|' + a.key], chat = (S.chats[r.s.id + '|' + a.key] || []).length > 1; return `<button class="ess-item" data-ess="${r.s.id}|${a.key}">
+      ${r.items.map(a => { const k = r.s.id + '|' + a.key, up = S.uploads[k], dr = !up && hasDraft(k), chat = (S.chats[k] || []).length > 1; return `<button class="ess-item" data-ess="${r.s.id}|${a.key}">
         <span class="t"><b>${esc(a.title)}</b><span class="cap ess-q">${a.words ? esc(fill(E.words, {n:a.words})) + ' ' : ''}${esc(a.prompt || '')}</span></span>
-        <span class="ess-st ${a.done ? 'done' : up ? 'up' : ''}">${esc(a.done ? E.st_done : up ? E.st_draft : chat ? E.st_started : E.st_new)}</span>${ic('chev',2)}</button>`; }).join('')}</section>`).join('')}
+        <span class="ess-st ${a.done ? 'done' : up || dr ? 'up' : ''}">${esc(a.done ? E.st_done : up ? E.st_draft : dr ? E.st_writing : chat ? E.st_started : E.st_new)}</span>${ic('chev',2)}</button>`; }).join('')}</section>`).join('')}
     <div class="pad" style="margin-top:26px"><h2 class="h3">${esc(E.add_title)}</h2><p class="cap" style="margin-top:2px">${esc(E.add_sub)}</p></div>
     <label class="searchpill" style="margin-top:12px">${ic('search',2.2)}<input id="eq" placeholder="${esc(E.search)}" value="${esc(S.essayQ || '')}" autocomplete="off"></label>
     <div class="ess-picks">${picks.map(sc => `<button class="ess-pick" data-addess="${sc.id}"><span class="th">${schoolArt(sc)}</span><span><b>${esc(sc.name)}</b><span class="cap">${esc(fill(E.n_essays, {n:sc.requirements.essays.length}))}</span></span>${ic('plus',2.4)}</button>`).join('')}</div>
@@ -1884,8 +2364,8 @@ screens.advisor = function(){
   if (!items.some(a => a.key === key)) key = (items.find(a => a.key === 'essay') || items[0]).key;
   S.advPick = sid + '|' + key;
   const s = school(sid), a = items.find(x => x.key === key), ck = S.advPick, rv = S.reviews[ck];
-  const wcOf = k => (S.uploads[sid + '|' + k] || {}).words || 0;
-  const need = !!SIM.assistants.coaches[a.assistant].requires_upload && !S.uploads[ck];
+  const wcOf = k => draftWords(sid + '|' + k);
+  const need = !!SIM.assistants.coaches[a.assistant].requires_upload && !hasDraft(ck);
   V().innerHTML = `${nav}<div class="scroll" id="sc"><div class="pad">
       <h1 class="h1">${esc(A.title)}</h1><p class="p" style="margin-top:6px">${esc(A.sub)}</p></div>
       <div class="chips">${ids.map(id => `<button class="chip" data-as="${id}" aria-pressed="${id===sid}">${esc(school(id).short)}</button>`).join('')}</div>
@@ -1963,7 +2443,7 @@ async function localAcct(action, b){
   if (action === 'logout') { a.token = null; localPut(db); return {status:200, body:{ok:true}}; }
   return {status:404, body:{}};
 }
-const SAVE_KEYS = ['story','resumeSeen','jDone','season','profile','selected','results','outcomes','calib','checks','plan','chats','uploads','reviews','program','comm'];
+const SAVE_KEYS = ['story','resumeSeen','jDone','season','profile','selected','results','outcomes','calib','checks','plan','chats','uploads','drafts','reviews','program','comm'];
 function snapshot(){
   const o = {}; SAVE_KEYS.forEach(k => o[k] = S[k]);
   o.chats = Object.fromEntries(Object.entries(S.chats || {}).map(([k, v]) => [k, v.filter(m => !m.wait)]));
@@ -2329,7 +2809,7 @@ function render(){
   const sp = split(), v = V(); wasSplit = sp;
   if (sp && S.screen === 'plan') { S.screen = 'list'; S.tab = 'list'; S.pane = 'plan'; if (S.planSchool) S.schoolId = S.planSchool; }
   if (sp && S.screen === 'advice') { S.screen = 'list'; S.tab = 'list'; }
-  if (sp && S.screen === 'work' && S.results && S.work.from !== 'essays') { S.screen = 'list'; S.tab = 'list'; S.pane = 'work'; S.schoolId = S.work.id; }
+  if (sp && S.screen === 'work' && S.results && S.work.from !== 'essays' && !isWriting(workItem())) { S.screen = 'list'; S.tab = 'list'; S.pane = 'work'; S.schoolId = S.work.id; }
   const ps0 = document.querySelector('#pane .scroll'), keep = S.screen === 'list' && v.dataset.screen === 'list' && v.dataset.split === '1' && { l: ($('#sc') || {}).scrollTop, r: ps0 && ps0.scrollTop, id: (document.querySelector('#pane') || {dataset:{}}).dataset.id };
   v.dataset.screen = S.screen; v.dataset.split = sp && S.screen === 'list' && S.results ? '1' : '';
   screens[S.screen](); renderNav(); scheduleSave();
@@ -2367,12 +2847,12 @@ function coachBackground(id){
 }
 /* Sends the conversation to essay_server.py and streams the reply into msg. */
 async function coachReply(ck, ctx, msg, redraw){
-  const W = SIM.assistants, up = S.uploads[ck];
+  const W = SIM.assistants, up = S.uploads[ck], dd = draftDoc(ck);      // the studio's draft, when there is one, is what the coach reads
   const history = S.chats[ck].filter(m => m !== msg && !m.err).map(m => ({role:m.who === 'me' ? 'user' : 'assistant', text:m.text}));
   msg.model = LLM.model;
   try {
     const r = await fetch('api/essay/chat', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({...ctx, name:undefined, model:LLM.model, profile:coachProfile(), background:coachBackground(ck.split('|')[0]), doc:up && up.data ? {name:up.name, data:up.data} : null, history})});
+      body:JSON.stringify({...ctx, name:undefined, model:LLM.model, profile:coachProfile(), background:coachBackground(ck.split('|')[0]), doc:dd || (up && up.data ? {name:up.name, data:up.data} : null), history})});
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) { const {value, done} = await rd.read(); if (done) break; buf += dec.decode(value, {stream:true});
@@ -2384,7 +2864,7 @@ async function coachReply(ck, ctx, msg, redraw){
   } catch(e) { msg.err = true; msg.text = (msg.text ? msg.text + '\n\n' : '') + fill(W.live.error, {error:e.message}); }
   msg.wait = false; msg.llm = true; redraw();
   log('ai', `${ctx.name} reply (${msg.err ? 'error, ' : ''}${msg.model})`, msg.text);
-  log('data','Coaching exchange captured (training data)', {assistant:ctx.assistant, school:ctx.short, item:ctx.item, model:msg.model, draft:up ? up.name : null, resume_summary:!!S.profile.resume, reply_words:(msg.text.match(/\S+/g) || []).length});
+  log('data','Coaching exchange captured (training data)', {assistant:ctx.assistant, school:ctx.short, item:ctx.item, model:msg.model, draft:dd ? dd.name : up ? up.name : null, resume_summary:!!S.profile.resume, reply_words:(msg.text.match(/\S+/g) || []).length});
 }
 async function loadSim(){
   const t0 = $('#sim-inline').textContent.trim();
