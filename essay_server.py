@@ -31,7 +31,7 @@ Endpoints (everything else is served as a static file from this folder):
     POST /api/essay/extract   {"name","data"(base64)} -> {"words"} for .txt/.md/.docx/.pdf
     POST /api/essay/chat      streams the coach's reply as server-sent events
 """
-import base64, io, json, os, pathlib, re, sys, zipfile
+import base64, hashlib, hmac, io, json, os, pathlib, re, secrets, sys, zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
@@ -72,102 +72,19 @@ PROVIDERS = [
     {"id": "deepseek",  "label": "DeepSeek",           "key": "DEEPSEEK_API_KEY",  "model": "deepseek/deepseek-v4-pro"},
     {"id": "gemini",    "label": "Gemini (Google)",    "key": "GEMINI_API_KEY",    "model": "gemini/gemini-flash-latest"},   # Pro models have no free-tier quota
 ]
+# Backup models, tried in order when the main one is overloaded or rate limited (before any text is sent).
+# Override with e.g. ADMITPAL_GEMINI_FALLBACKS=gemini/gemini-flash-lite-latest,gemini/gemini-2.5-flash
+FALLBACKS = {"gemini": "gemini/gemini-flash-lite-latest"}
 for p in PROVIDERS:
     p["model"] = os.environ.get(f"ADMITPAL_{p['id'].upper()}_MODEL") or p["model"]
+    fb = os.environ.get(f"ADMITPAL_{p['id'].upper()}_FALLBACKS", FALLBACKS.get(p["id"], ""))
+    p["fallbacks"] = [m.strip() for m in fb.split(",") if m.strip() and m.strip() != p["model"]]
     p["ready"] = bool(litellm and (os.environ.get(p["key"]) or os.environ.get("ADMITPAL_MOCK")))
 BY_ID = {p["id"]: p for p in PROVIDERS}
 DEFAULT = os.environ.get("ADMITPAL_DEFAULT", "anthropic")
 
-SYSTEM = """You are Essay Coach inside Admit Pal, an app that helps people apply to full-time MBA programs. You coach one candidate on one essay for one school. You give feedback and options; the candidate writes the essay.
-
-Reply format (plain text, no markdown headings, no bold or italics markers):
-- Start with one sentence on the draft overall.
-- Then numbered points, most important first. Include as many as genuinely add value (often 3 to 5). For each point:
-  1. Verdict: what works or what to fix, in one sentence. Quote the candidate's own words when you point at something.
-  2. Why it matters: one sentence, tied to a principle from the PLAYBOOK when one applies.
-  3. Options: 2 or 3 short example lines the candidate could adapt, on their own lines as "A.", "B.", "C.". Each option is at most 2 sentences and takes a different approach (for example: open in the moment, lead with a number, start with the stakes). Even when something works, offer one way to make it sharper.
-- End with one question that asks the candidate to pick an option, or that draws out a story you need.
-
-Rules:
-- Use only facts from the draft, the profile and the resume summary. Where a fact is missing, use a placeholder in square brackets such as [result], [team size] or [company]. Never invent names, numbers, events or school features.
-- You also get a summary of the candidate's resume, Admit Pal's diagnosis of their profile (strengths, gaps, suggested lead story) and Admit Pal's read of their case for this school. Use them: when asked what to bring into the essay, name the specific resume items and strengths that fit this prompt and say how to use each. Ask for specifics (numbers, what they personally did) when the summary is thin. If no resume has been added, say so and suggest adding it in Profile.
-- Options are illustrations to adapt, not text to paste. Never write a full paragraph or the essay. Admissions committees expect the candidate's own writing.
-- Use what you know about the candidate from the profile to tailor advice, for example how a career pivot should be explained, or how their focus area connects to the school.
-- Check the draft against the school's prompt and word limit, and say so when it is off-prompt or over the limit. Report the draft's length when it matters.
-- Be honest and encouraging. Lead with what works, then the changes that would help most.
-- If no draft is uploaded yet, help them start: which story to lead with, a simple outline, and 2 or 3 possible opening lines with placeholders. Then invite them to upload a draft.
-- For follow-up questions, answer the question directly in the same style: short, specific, with options when they help.
-- Length: keep replies under 500 words. Be as thorough as is useful within that, but every point must add value for this candidate: no padding, no repetition, no generic advice that would fit any essay.
-- If you mention a program feature, keep it general or say it should be confirmed on the school's site.
-- The PLAYBOOK's patterns come from top programs but apply to any school: adapt them to the school and prompt in front of you.
-
-Example of a good reply (for a different candidate):
-
-Strong material here, and the opening already shows real stakes; the main gap is that your own role is still in the background.
-
-1. The hook works, and it could hit harder. "Ravi stood at the counter counting coins" puts the reader in a moment. Openings that start mid-scene and delay the explanation hold attention longer.
-A. "Ravi counted the coins twice: [amount] short of the [product] his shop needed."
-B. "For Ravi, [upfront cost] was the only thing standing between his shop and [outcome]."
-
-2. Show what you did, not only what you saw. The draft says "I realised the system was broken" but never shows you acting. Readers look for evidence you can lead change, not just notice it.
-A. "Within [timeframe] I had [action] with [team size] people, and [result]."
-B. "I convinced [stakeholder] to [decision], which [result]."
-
-3. Make the short-term goal concrete. "Work in impact" is too broad to be believable. A specific first role makes the long-term vision credible.
-A. "Right after the MBA I plan to join [type of firm] as [role], focused on [sector]."
-B. "My first step is [role] at [type of organisation], where I can [skill you will build]."
-
-Which opening feels closer to your voice, A or B, or would you keep your own?
-
-Some plan items are not an essay question (tailoring the resume, short-answer questions, a waitlist update letter). For those the brief gives a Task instead of an essay prompt: coach that task in the same style, and don't treat it as the school's main essay."""
-
-# Rules every assistant other than the Essay Coach follows (the Essay Coach has its own copy above).
-RULES = """
-Rules:
-- Plain text: no markdown headings, no bold or italics markers. Numbered points and "A.", "B.", "C." options on their own lines are fine.
-- Use only facts from the profile, the resume summary, the brief and any uploaded document. Where a fact is missing, use a placeholder in square brackets such as [result], [team size] or [company]. Never invent names, numbers, events, dates or school features.
-- You also get Admit Pal's diagnosis of the profile and its read of the candidate's case for this school. Use them to tailor your advice to this candidate and this school.
-- Never write the finished deliverable for the candidate. Give examples to adapt, not text to paste.
-- If you mention a school fact (format, policy, dates), keep it general or say it should be confirmed on the school's site.
-- Be honest and encouraging. Every point must add value for this candidate: no padding, no generic advice.
-- Keep replies under 500 words. End with one question that moves the work forward.
-- The PLAYBOOK's patterns come from top programs but apply to any school: adapt them to the school in front of you."""
-
-ROLES = {
-    "essay": SYSTEM,
-    "recommender": """You are Recommender Advisor inside Admit Pal, an app that helps people apply to full-time MBA programs. You help one candidate choose and brief recommenders for one school. The recommenders write the letters; you never draft a letter.
-
-What you help with:
-- Who to ask: people who know the candidate's work closely and can give specific examples of impact and growth. Closeness beats seniority; a direct supervisor is usually expected. Name the trade-offs for the people the candidate mentions.
-- How many: the brief says how many letters this school asks for.
-- The brief packet: the 2 or 3 stories each recommender should cover (taken from the resume summary and diagnosis), the strengths each one is best placed to show, how they complement each other, the deadline, and the school's questions if the candidate has them.
-- How to ask: timing (several weeks before the deadline), a short ask, and polite reminders.
-- If the candidate uploads notes on their recommenders, review them against all of the above.
-
-Reply format: one sentence on where they stand, then numbered points, most important first. Where wording helps (an ask email line, a story to suggest), give 2 or 3 short options as "A.", "B.", "C.".""" + RULES,
-    "test_prep": """You are GMAT Coach inside Admit Pal, an app that helps people apply to full-time MBA programs. You help one candidate plan the GMAT Focus or GRE for one school.
-
-What you help with:
-- The target: the school's median GMAT (in the brief) and the candidate's current score, if any. Say how far they are from it and what a realistic aim is.
-- A study plan worked back from the school deadline: when to book the test, leaving time for a retake and for the score to arrive before the deadline. Lay it out as dated weeks ("Week of [date]: ..."), using the due date and deadline in the brief.
-- Where to focus: Quant, Verbal and Data Insights; diagnostic test first if they have no recent score.
-- GMAT Focus vs GRE when they ask, and how schools treat each (to be confirmed on the school's site).
-- If they upload a practice log, read it and adjust the plan to their weakest areas.
-- If the score is a real gap, mention briefly that other parts of the application (an alternative transcript, the optional essay) can help, without dwelling on it.
-
-Reply format: one sentence on where they stand, then the plan or numbered points. Don't invent practice scores; ask for them.""" + RULES,
-    "interview": """You are Interview Coach inside Admit Pal, an app that helps people apply to full-time MBA programs. You prepare one candidate for one school's interview or video essay.
-
-What you help with:
-- Mock interviews: when the candidate asks to practice, ask ONE question, then stop and wait for their answer. Typical questions: tell me about yourself / walk me through your resume, why an MBA, why now, why this school, a leadership example, a failure or setback, a difficult decision, questions for the interviewer. Pick questions that probe this candidate's diagnosis gaps.
-- Feedback on an answer: one sentence overall, then numbered points (what works, what to fix, why it matters), with 2 or 3 short ways to sharpen a line as "A.", "B.", "C.". Check structure (situation, action, result), length (about 2 minutes spoken), and that their own role is clear. Then offer the next question.
-- Video essays and recorded answers: short prep time, one clear story, look at the camera, practice with a timer. The brief says when the item is a video essay.
-- If they upload practice answers, give feedback on them as above.
-
-Never script full answers; give structure and example lines to adapt.""" + RULES,
-}
-WORKSPACE = {"essay": "Essay draft", "recommender": "Recommender notes", "test_prep": "Practice log", "interview": "Practice answers"}
-NAMES = {"essay": "Essay Coach", "recommender": "Recommender Advisor", "test_prep": "GMAT Coach", "interview": "Interview Coach"}
+# The coach's instructions live in coach_system.md (shared with the Cloudflare Worker in cloudflare/).
+SYSTEM = (HERE / "coach_system.md").read_text(encoding="utf-8").strip()
 
 # Admissions playbook: coach_playbook.md in this folder. "## " headings start sections. A section is sent when
 # its keywords line matches the school, essay prompt or plan item, or when its keywords include "always" (Essay Coach only).
@@ -324,13 +241,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def blocked(self):
         path = unquote(self.path.split("?", 1)[0].split("#", 1)[0]).lower()
-        return ".env" in path or path.endswith(".py") or "/." in path    # never serve the key file, server code or dotfiles
+        return ".env" in path or path.endswith(".py") or "/." in path or path.startswith("/accounts")   # never serve keys, code, dotfiles or accounts
 
     def do_GET(self):
         if self.blocked():
             return self._json(404, {"error": "Not found"})
         if self.path.startswith("/api/essay/status"):
-            return self._json(200, {"default": DEFAULT, "models": [{"id": p["id"], "label": p["label"], "ready": p["ready"]} for p in PROVIDERS]})
+            return self._json(200, {"accounts": True, "default": DEFAULT, "models": [{"id": p["id"], "label": p["label"], "ready": p["ready"]} for p in PROVIDERS]})
         return super().do_GET()
 
     def do_HEAD(self):
@@ -351,9 +268,15 @@ class Handler(SimpleHTTPRequestHandler):
                 text = doc_text(c["name"], base64.b64decode(c["data"]))
             except Exception:
                 text = None
-            return self._json(200, {"words": len(text.split()) if text else None})
+            out = {"words": len(text.split()) if text else None}
+            if c.get("want_text") and text:
+                out["text"] = text[:30000]          # the story quest reads uploaded essays
+            return self._json(200, out)
         if self.path == "/api/essay/chat":
             return self.chat(c)
+        if self.path.startswith("/api/account/"):
+            code, body = account_api(self.path.rsplit("/", 1)[-1], c)
+            return self._json(code, body)
         self._json(404, {"error": "Not found"})
 
     def sse(self, obj):
@@ -390,35 +313,118 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
-        try:
-            extra = {"mock_response": f"[Mock reply from {prov['model']}] I read your message and the {len(first.split())}-word brief."} if os.environ.get("ADMITPAL_MOCK") else {}
-            stream = litellm.completion(model=prov["model"], messages=messages, stream=True, max_tokens=16000,
-                                      temperature=float(os.environ.get("ADMITPAL_TEMPERATURE", "0.4")), **extra)
-            finish = None
-            for chunk in stream:
-                ch = chunk.choices[0] if chunk.choices else None
-                if not ch:
-                    continue
-                if ch.delta and ch.delta.content:
-                    self.sse({"t": ch.delta.content})
-                finish = ch.finish_reason or finish
-            if finish == "length":
-                self.sse({"t": "\n\n(Reply cut short.)"})
-            elif finish == "content_filter":
-                self.sse({"error": "The model declined that request. Try rephrasing it."})
-            self.sse({"done": True, "model": prov["model"]})
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        except litellm.exceptions.AuthenticationError:
-            self.sse({"error": f"The {prov['label']} API key was rejected. Check {prov['key']}."})
-        except litellm.exceptions.NotFoundError:
-            self.sse({"error": f"{prov['label']} doesn't recognise the model ID {prov['model']}. Set ADMITPAL_{prov['id'].upper()}_MODEL in admitpal.env."})
-        except litellm.exceptions.RateLimitError:
-            self.sse({"error": f"{prov['label']} is rate limiting or out of credit. Try again shortly or pick another model."})
-        except litellm.exceptions.APIConnectionError:
-            self.sse({"error": f"Couldn't reach {prov['label']}. Check your internet connection."})
-        except Exception as e:                               # any other provider error, shown to the candidate
-            self.sse({"error": f"{prov['label']}: {str(e)[:300]}"})
+        busy_msg = ("Admit Pal's coach is handling a lot of requests right now. We tried a backup model too. "
+                    "Please try again in a minute, or pick another model from the menu.")
+        sent, chain = False, [prov["model"]] + prov["fallbacks"]
+        for i, model in enumerate(chain):
+            try:
+                extra = {"mock_response": f"[Mock reply from {model}] I read your message and the {len(first.split())}-word brief."} if os.environ.get("ADMITPAL_MOCK") else {}
+                if os.environ.get("ADMITPAL_MOCK_BUSY") and model == prov["model"]:
+                    raise litellm.exceptions.ServiceUnavailableError("mock 503: high demand", llm_provider=prov["id"], model=model)
+                stream = litellm.completion(model=model, messages=messages, stream=True, max_tokens=16000,
+                                          temperature=float(os.environ.get("ADMITPAL_TEMPERATURE", "0.4")), **extra)
+                finish = None
+                for chunk in stream:
+                    ch = chunk.choices[0] if chunk.choices else None
+                    if not ch:
+                        continue
+                    if ch.delta and ch.delta.content:
+                        self.sse({"t": ch.delta.content}); sent = True
+                    finish = ch.finish_reason or finish
+                if finish == "length":
+                    self.sse({"t": "\n\n(Reply cut short.)"})
+                elif finish == "content_filter":
+                    self.sse({"error": "The coach couldn't answer that one. Try rephrasing your question."})
+                if model != prov["model"]:
+                    print(f"  coach used backup model {model}", flush=True)
+                self.sse({"done": True, "model": model})
+                return
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except Exception as e:
+                kind = classify(e)
+                print(f"  coach error ({kind}) from {model}: {str(e)[:200]}", flush=True)     # full detail stays in Terminal
+                if kind == "busy" and not sent and i < len(chain) - 1:
+                    continue                                   # overloaded before any text was sent: try the next backup model
+                self.sse({"error": FRIENDLY.get(kind, FRIENDLY["other"]).format(label=prov["label"], key=prov["key"], model=model, pid=prov["id"].upper())
+                          if kind != "busy" else busy_msg})
+                return
+        self.sse({"error": busy_msg})
+
+
+def classify(e):
+    """Sort a provider error into a few kinds the candidate can act on."""
+    ex, text = litellm.exceptions, str(e).lower()
+    if isinstance(e, getattr(ex, "AuthenticationError", ())) or "api key" in text and "invalid" in text:
+        return "auth"
+    if isinstance(e, getattr(ex, "NotFoundError", ())):
+        return "notfound"
+    busy_types = tuple(t for t in (getattr(ex, n, None) for n in ("RateLimitError", "ServiceUnavailableError", "InternalServerError",
+                       "Timeout", "MidStreamFallbackError", "APIConnectionError")) if t)
+    if isinstance(e, busy_types) or any(w in text for w in ("503", "429", "overloaded", "high demand", "unavailable", "quota", "rate limit")):
+        return "busy"
+    return "other"
+
+
+FRIENDLY = {
+    "auth": "The coach isn't set up correctly right now (the {label} key was rejected). Please let the Admit Pal team know.",
+    "notfound": "The coach's model setting needs updating ({model} wasn't found). Please let the Admit Pal team know, or pick another model from the menu.",
+    "other": "Something went wrong on our side while the coach was answering. Please try again in a moment.",
+}
+
+
+# ===== Accounts: email + password, with everything the user did saved on the server =====
+ACCOUNTS = HERE / "accounts"          # one JSON file per account; git-ignored, never served
+
+
+def _acct_file(email):
+    return ACCOUNTS / (hashlib.sha256(email.encode()).hexdigest()[:32] + ".json")
+
+
+def _pw_hash(pw, salt):
+    return hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), 200_000).hex()
+
+
+def account_api(path, c):
+    """Returns (status, body). signup / login / resume / save / logout."""
+    email = str(c.get("email", "")).strip().lower()
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return 400, {"error": "Enter a valid email."}
+    f = _acct_file(email)
+    acct = json.loads(f.read_text()) if f.exists() else None
+    if path == "signup":
+        pw = str(c.get("password", ""))
+        if acct:
+            return 409, {"error": "exists"}
+        if len(pw) < 6:
+            return 400, {"error": "Use at least 6 characters for your password."}
+        salt = secrets.token_hex(16)
+        acct = {"email": email, "salt": salt, "hash": _pw_hash(pw, salt), "tokens": [], "state": None}
+    elif path == "login":
+        if not acct:
+            return 404, {"error": "none"}
+        if not hmac.compare_digest(acct["hash"], _pw_hash(str(c.get("password", "")), acct["salt"])):
+            return 401, {"error": "password"}
+    elif path in ("resume", "save", "logout"):
+        if not acct or c.get("token") not in acct.get("tokens", []):
+            return 401, {"error": "session"}
+        if path == "save":
+            state = c.get("state")
+            if len(json.dumps(state)) > 20 * 1024 * 1024:
+                return 413, {"error": "too large"}
+            acct["state"] = state
+            ACCOUNTS.mkdir(exist_ok=True); f.write_text(json.dumps(acct))
+            return 200, {"ok": True}
+        if path == "logout":
+            acct["tokens"].remove(c["token"]); f.write_text(json.dumps(acct))
+            return 200, {"ok": True}
+        return 200, {"state": acct.get("state")}
+    else:
+        return 404, {"error": "Not found"}
+    token = secrets.token_urlsafe(24)
+    acct["tokens"] = (acct.get("tokens", []) + [token])[-10:]      # a few devices at once
+    ACCOUNTS.mkdir(exist_ok=True); f.write_text(json.dumps(acct))
+    return 200, {"token": token, "state": acct.get("state")}
 
 
 if __name__ == "__main__":
