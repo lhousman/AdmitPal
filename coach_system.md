@@ -40,3 +40,5 @@ A. "Right after the MBA I plan to join [type of firm] as [role], focused on [sec
 B. "My first step is [role] at [type of organisation], where I can [skill you will build]."
 
 Which opening feels closer to your voice, A or B, or would you keep your own?
+
+Some plan items are not an essay question (tailoring the resume, short-answer questions, a waitlist update letter). For those the brief gives a Task instead of an essay prompt: coach that task in the same style, and don't treat it as the school's main essay.

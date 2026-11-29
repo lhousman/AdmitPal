@@ -41,8 +41,8 @@ The prototype opens as a **website** with a top navigation bar. The yellow **Pro
 
 ## Hosting on Cloudflare
 The whole app also runs as one Cloudflare Worker (website plus coach, file reading and accounts in KV). Setup,
-deploy and local testing steps are in `cloudflare/README.md`. The coach's instructions are in `coach_system.md`,
-shared by `essay_server.py` and the Worker.
+deploy and local testing steps are in `cloudflare/README.md`. The assistants' instructions are in `coach_system.md` (Essay Coach) and `coach_recommender.md`, `coach_test_prep.md`,
+`coach_interview.md` with the shared `coach_rules.md`, all used by both `essay_server.py` and the Worker.
 
 ## Happy path
 1. **Welcome**: tap Get started (new user) or I already have an account.
