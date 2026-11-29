@@ -1,4 +1,6 @@
-"""Serves the prototype and connects the Essay Coach to a live model.
+"""Serves the prototype and connects the plan assistants (Essay Coach, Recommender Advisor, GMAT Coach,
+Interview Coach) to a live model. Each has its own instructions in ROLES below; the chat request's
+"assistant" field picks one ("essay" when missing).
 
     ~/.admitpal-venv/bin/python essay_server.py         # http://localhost:8010
     ~/.admitpal-venv/bin/python essay_server.py 8020    # another port
@@ -85,7 +87,7 @@ DEFAULT = os.environ.get("ADMITPAL_DEFAULT", "anthropic")
 SYSTEM = (HERE / "coach_system.md").read_text(encoding="utf-8").strip()
 
 # Admissions playbook: coach_playbook.md in this folder. "## " headings start sections. A section is sent when
-# its keywords line matches the school or essay prompt, or when its keywords include "always".
+# its keywords line matches the school, essay prompt or plan item, or when its keywords include "always" (Essay Coach only).
 PLAYBOOK = HERE / "coach_playbook.md"
 PLAYBOOK_CHAR_BUDGET = int(os.environ.get("ADMITPAL_PLAYBOOK_CHARS", "24000"))
 
@@ -108,13 +110,17 @@ def playbook_sections():
 
 
 def playbook_for(c):
-    """The playbook sections that fit this school and essay prompt, within the character budget."""
+    """The playbook sections that fit this school and essay prompt, within the character budget.
+    The "always" sections are essay-writing principles, so only the Essay Coach gets them."""
+    essay = (c.get("assistant") or "essay") == "essay"
     prof = " ".join(str(v) for v in (c.get("profile") or {}).values())
-    hay = " ".join(str(c.get(k, "")) for k in ("school", "prompt", "item")).lower() + " " + prof.lower()
+    hay = " ".join(str(c.get(k, "")) for k in ("school", "prompt", "item", "title")).replace("_", " ").lower() + " " + prof.lower()
     hist = " ".join(m.get("text", "") for m in c.get("history", [])[-2:]).lower()
     picked = []
     for s in playbook_sections():
         keys = s["keys"]
+        if "always" in keys and not essay:
+            continue
         hit = "always" in keys or ("fallback" not in keys and any(k and re.search(r"\b" + re.escape(k), hay + " " + hist) for k in keys))
         if hit:
             picked.append(s)
@@ -168,21 +174,35 @@ def background_lines(b):
 
 
 def context_text(c):
-    """First user turn: the essay brief, the candidate's profile and the draft, as plain text so every provider reads it the same way."""
-    p = c.get("profile") or {}
-    lines = [
-        f"School: {c.get('school', '')}",
-        f"Essay prompt: {c.get('prompt', '')}",
-        f"Word limit: {c.get('wordLimit', '')}",
+    """First user turn: the item brief, the candidate's profile and any uploaded document, as plain text so every provider reads it the same way."""
+    p, who = c.get("profile") or {}, c.get("assistant") or "essay"
+    lines = [f"School: {c.get('school', '')}"]
+    if c.get("title"):
+        lines.append(f"Plan item: {c['title']}" + (f" (due {c['due']})" if c.get("due") else ""))
+    if c.get("deadline"):
+        lines.append(f"Application deadline: {c['deadline']}")
+    if who == "essay":
+        if c.get("prompt"):
+            lines += [f"Essay prompt: {c['prompt']}", f"Word limit: {c.get('wordLimit', '')}"]
+        else:
+            lines.append(f"Task: {c.get('title', '')} (this is not the school's main essay question)")
+    elif who == "recommender":
+        lines.append(f"Recommendation letters required: {c.get('recommenders', '')}")
+    elif who == "test_prep":
+        lines.append(f"School median GMAT: {c.get('median', '')}")
+        lines.append(f"Candidate's current score: {p.get('test') or 'none yet'}")
+    elif who == "interview":
+        lines.append("Format: recorded video essay" if c.get("item") == "video_essay" else "Format: admissions interview")
+    lines += [
         "",
         "Candidate profile:",
         *[f"- {k.replace('_', ' ')}: {v}" for k, v in p.items() if v not in (None, "", [])],
         "",
         *background_lines(c.get("background") or {}),
     ]
-    doc = c.get("doc")
+    doc, label = c.get("doc"), WORKSPACE.get(who, "document").lower()
     if not doc:
-        lines.append("No draft uploaded yet.")
+        lines.append("No draft uploaded yet." if who == "essay" else f"No {label} uploaded.")
         return "\n".join(lines)
     raw = base64.b64decode(doc["data"])
     if len(raw) > MAX_DOC_BYTES:
@@ -194,7 +214,8 @@ def context_text(c):
     if not text:
         lines.append(f"The candidate uploaded {doc['name']}, but its text can't be read. Ask them to upload it as .docx, .txt or a text-based PDF.")
     else:
-        lines += [f"The candidate's current draft ({doc['name']}, {len(text.split())} words):", "<draft>", text, "</draft>"]
+        what, tag = ("current draft", "draft") if who == "essay" else (label, "document")
+        lines += [f"The candidate's {what} ({doc['name']}, {len(text.split())} words):", f"<{tag}>", text, f"</{tag}>"]
     return "\n".join(lines)
 
 
@@ -266,15 +287,19 @@ class Handler(SimpleHTTPRequestHandler):
         prov = BY_ID.get(c.get("model"))
         if not prov or not prov["ready"]:
             return self._json(503, {"error": "That model has no API key on the server."})
+        who = c.get("assistant") or "essay"
+        if who not in ROLES:
+            return self._json(400, {"error": f"Unknown assistant: {who}"})
         try:
             first = context_text(c)
         except ValueError as e:
             return self._json(400, {"error": str(e)})
         pb, used = playbook_for(c)
-        system = SYSTEM + ("\n\nPLAYBOOK (Admit Pal's admissions guidance; use it, don't quote it at length):\n" + pb if pb else "")
-        print(f"  coach -> {prov['model']} | school: {c.get('school', '')} | playbook: {', '.join(used) or 'none'}", flush=True)
+        system = ROLES[who] + ("\n\nPLAYBOOK (Admit Pal's admissions guidance; use it, don't quote it at length):\n" + pb if pb else "")
+        print(f"  {NAMES[who]} -> {prov['model']} | school: {c.get('school', '')} | item: {c.get('item', '')} | playbook: {', '.join(used) or 'none'}", flush=True)
+        doc_word = "your draft" if who == "essay" else "your " + WORKSPACE[who].lower()
         messages = [{"role": "system", "content": system}, {"role": "user", "content": first},
-                    {"role": "assistant", "content": "Got it. I have the prompt, your profile" + (", and your draft." if c.get("doc") else ". No draft yet.")}]
+                    {"role": "assistant", "content": "Got it. I have the brief, your profile" + (f", and {doc_word}." if c.get("doc") else ".")}]
         for m in c.get("history", []):
             if m.get("role") not in ("user", "assistant") or not m.get("text"):
                 continue
