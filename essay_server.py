@@ -253,8 +253,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def blocked(self):
+        """Never serve keys, code, dotfiles or accounts. Checked on the file the request would actually open, so an
+        encoded address like /%2Faccounts/ (which the file server reads as accounts/) is caught too."""
         path = unquote(self.path.split("?", 1)[0].split("#", 1)[0]).lower()
-        return ".env" in path or path.endswith(".py") or "/." in path or path.startswith("/accounts")   # never serve keys, code, dotfiles or accounts
+        if ".env" in path or path.endswith(".py") or "/." in path or path.startswith("/accounts"):
+            return True
+        try:
+            parts = pathlib.Path(self.translate_path(self.path)).resolve().relative_to(HERE.resolve()).parts
+        except ValueError:
+            return True                                                   # outside this folder
+        parts = [p.lower() for p in parts]
+        return bool(parts) and (parts[0] == "accounts" or parts[-1].endswith(".py")
+                                or any(p.startswith(".") or ".env" in p for p in parts))
 
     def do_GET(self):
         if self.blocked():
