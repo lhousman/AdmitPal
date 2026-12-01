@@ -7281,7 +7281,46 @@
         "assistant": "essay"
       }
     },
-    "requires": "Requires {list}."
+    "requires": "Requires {list}.",
+    "due": {
+      "_note": "Labels next to an unfinished item's date. soon_days: how many days ahead counts as soon (amber).",
+      "late": "{n} days late",
+      "late_one": "1 day late",
+      "today": "due today",
+      "tomorrow": "due tomorrow",
+      "soon": "in {n} days",
+      "soon_days": 7
+    },
+    "own": {
+      "_note": "What the applicant adds to a school's plan: their own items, notes and moved due dates. Own items count toward progress, the journey and XP like any other item. suggestions are the 'Often missed' chips; each is dated the school's deadline minus days_before, but no earlier than min_days_from_today. only_if: has_score.",
+      "tag": "Your item",
+      "add_open": "Add an item",
+      "add_open_n": "Add an item ({n} suggested)",
+      "add_label": "Add your own item",
+      "add_placeholder": "Coffee chat with a {short} alum",
+      "add": "Add",
+      "add_days_from_today": 7,
+      "added": "Added to your {short} plan.",
+      "suggest_title": "Often missed for {short}",
+      "min_days_from_today": 3,
+      "suggestions": [
+        {"key": "info_session", "title": "Attend an info session or talk to a student", "days_before": 35},
+        {"key": "transcripts", "title": "Request official transcripts", "days_before": 30},
+        {"key": "scores", "title": "Send your official score report", "days_before": 10, "only_if": "has_score"},
+        {"key": "fee", "title": "Pay the fee or ask for a fee waiver", "days_before": 2}
+      ],
+      "note_label": "Notes",
+      "note_placeholder": "Stories to use, who you asked, confirmation numbers",
+      "move": "Due date",
+      "moved": "Moved to {date}.",
+      "after_deadline": "Moved to {date}, after the {short} deadline. Check that's right.",
+      "remove": "Remove",
+      "removed": "Removed from your {short} plan.",
+      "done_fold": "Done ({n})",
+      "checked": "Checked off. Next for {short}: {next}.",
+      "checked_last": "Checked off. Every {short} item is done.",
+      "undo": "Undo"
+    }
   },
   "assistants": {
     "_note": "Assistant workspaces opened from plan items. Each assistant answers with the first reply whose keyword appears in the user's message, otherwise default_reply. Documents are uploaded so each one is captured with its school and plan item (the data loop). requires_upload means the item can't be completed or sent for expert review without a document. Every assistant is live when the page is served by essay_server.py with an API key (a coach's live_intro and thinking replace the live defaults): replies come from the model picked in the workspace (Anthropic, OpenAI, DeepSeek or Gemini, see live below) and the keyword replies are the offline fallback.",
