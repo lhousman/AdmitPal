@@ -203,7 +203,7 @@ async function streamModel(prov, model, system, messages, first, env, onText){
   let res;
   try {
     if (prov.id === 'anthropic') res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'x-api-key':key, 'anthropic-version':'2023-06-01', 'content-type':'application/json'},
-      body:JSON.stringify({model:id, max_tokens:16000, temperature, system, messages, stream:true})});
+      body:JSON.stringify({model:id, max_tokens:16000, system, messages, stream:true})});   // current Claude models reject temperature/top_p/top_k (400)
     else if (prov.id === 'gemini') res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(id)}:streamGenerateContent?alt=sse`, {method:'POST', headers:{'x-goog-api-key':key, 'content-type':'application/json'},
       body:JSON.stringify({systemInstruction:{parts:[{text:system}]}, contents:messages.map(m => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:m.content}]})), generationConfig:{maxOutputTokens:16000, temperature}})});
     else { const url = prov.id === 'deepseek' ? 'https://api.deepseek.com/chat/completions' : 'https://api.openai.com/v1/chat/completions';

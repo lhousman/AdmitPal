@@ -345,7 +345,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if os.environ.get("ADMITPAL_MOCK_BUSY") and model == prov["model"]:
                     raise litellm.exceptions.ServiceUnavailableError("mock 503: high demand", llm_provider=prov["id"], model=model)
                 stream = litellm.completion(model=model, messages=messages, stream=True, max_tokens=16000,
-                                          temperature=float(os.environ.get("ADMITPAL_TEMPERATURE", "0.4")), **extra)
+                                          **({} if model.startswith("anthropic/") else {"temperature": float(os.environ.get("ADMITPAL_TEMPERATURE", "0.4"))}), **extra)   # Claude rejects temperature
                 finish = None
                 for chunk in stream:
                     ch = chunk.choices[0] if chunk.choices else None
