@@ -1583,11 +1583,15 @@ function diagSheet(){
   S.resumeSeen = true;
   const D = SIM.diagnosis, X = diagnosis();
   const items = list => list.map(it => `<div class="adv"><span class="ai">${ic(it.icon,1.6)}</span><div><b>${esc(it.label)}</b><p>${esc(it.text)}</p></div></div>`).join('');
-  overlay(`<div class="sheet" role="dialog">${sheetHd(D.sheet_title)}<div class="sheet-body"><h2 class="h2">${esc(X.headline)}</h2>
+  const o = overlay(`<div class="sheet" role="dialog">${sheetHd(D.sheet_title)}<div class="sheet-body"><h2 class="h2">${esc(X.headline)}</h2>
     <div class="adv-sec s" style="margin-top:18px"><h3 class="h3">${esc(D.strengths_title)}</h3>${items(X.strengths)}</div>
     <div class="adv-sec w" style="margin-top:10px"><h3 class="h3">${esc(D.gaps_title)}</h3>${items(X.gaps)}</div>
     <div class="adv-sec o" style="margin-top:10px"><h3 class="h3">${esc(D.story_title)}</h3><p class="p" style="color:var(--ink2);margin-top:6px">${esc(X.story)}</p></div>
-    <button class="btn dark" style="margin-top:22px" onclick="closeOverlay()">Got it</button></div></div>`);
+    <button class="btn dark" id="dg-ok" style="margin-top:22px">Got it</button></div></div>`);
+  /* Seeing this sheet ticks "Review what Admit Pal found" on the journey, so redraw the screen behind it when it closes (keeping the scroll). */
+  const close = () => { closeOverlay(); const sc = V().querySelector('.scroll'), top = sc ? sc.scrollTop : 0; render(); const sc2 = V().querySelector('.scroll'); if (sc2) sc2.scrollTop = top; };
+  o.querySelector('#dg-ok').onclick = o.querySelector('.x').onclick = close;
+  o.addEventListener('click', e => { if (e.target === o) close(); });
   log('user','Opened profile diagnosis',''); log('ai','Profile diagnosis', {headline:X.headline, strengths:X.strengths.length, gaps:X.gaps.map(g => g.label).join(', ')});
 }
 
@@ -2168,7 +2172,7 @@ function journeyAct(act){
   if (act === 'assess') return go('assess');
   if (act === 'list') return go('list', {tab:'list'});
   if (act === 'resume') return editSheet('resume');
-  if (act === 'diag') { S.resumeSeen = true; return S.profile.resume ? diagSheet() : editSheet('resume'); }
+  if (act === 'diag') return S.profile.resume ? diagSheet() : editSheet('resume');
   if (act === 'story') { S.storyView = 'q'; return go('story'); }
   if (act === 'storycard') { S.storyView = 'card'; return go('story'); }
   if (act === 'apps') return go('essays', {tab:'essays'});
