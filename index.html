@@ -1733,6 +1733,12 @@ screens.work = function(){
     <div class="sugs" id="sugs">${(W.suggestions[a.assistant] || W.suggestions.default).map(t => `<button class="chip sug" data-sug="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="composer"><input id="cm" placeholder="${esc(fill(W.input_ph, v))}" aria-label="${esc(fill(W.input_ph, v))}" autocomplete="off"><button id="send" aria-label="Send" disabled>${ic('send',2)}</button></div>`;
   const wsc = () => document.querySelector('#pane .scroll') || $('#sc');   // the workspace's own scroll area
+  /* One reply at a time: a message sent while the last reply is still arriving would reach the coach with that reply
+     cut short. A reply counts as arriving while it is in STUDIO.streams (so one cut off by a reload doesn't lock the chat). */
+  S.chats[ck].forEach(m => { if (m.stream && !STUDIO.streams.has(m)) delete m.stream; });
+  const busy = () => S.chats[ck].some(m => m.stream), here = () => $('#chat') && S.work && S.work.id + '|' + S.work.key === ck;
+  const sendState = () => { const c = $('#cm'), b = $('#send'); if (c && b) b.disabled = !c.value.trim() || busy(); };
+  const finish = msg => { delete msg.stream; STUDIO.streams.delete(msg); };
   const drawChat = () => { $('#chat').innerHTML = S.chats[ck].map(m => `<div class="cmt ${m.who==='me'?'mine':''}"><span class="cav">${m.who==='me' ? esc(initial() || 'Y') : ic('sparkle',2)}</span><div class="cbody"><div class="cap"><b>${m.who==='me' ? 'You' : esc(A.name)}</b>${m.llm && m.model ? ` <span class="cap">· ${esc((LLM.models.find(x => x.id === m.model) || {}).label || m.model)}</span>` : ''}</div><p class="${m.llm || m.wait ? 'llm' : ''} ${m.wait ? 'wait' : ''} ${m.err ? 'err' : ''}">${esc(m.wait ? A.thinking || W.live.thinking : m.text)}</p></div></div>`).join(''); };
   drawChat();
   const back = () => from === 'advisor' ? go('advisor') : from === 'essays' ? go('essays', {tab:'essays'}) : goPlan(id);
@@ -1748,27 +1754,24 @@ screens.work = function(){
     log('user','Uploaded document', `${s.short}: ${f.name}`); log('data','Document captured (training data)', {school:s.short, item:key, file:f.name, words});
     render(); toast('Uploaded ' + esc(f.name), 'check'); };
   const cm = $('#cm'), send = $('#send');
-  cm.oninput = () => { send.disabled = !cm.value.trim(); };
+  cm.oninput = sendState;
   cm.onkeydown = e => { if (e.key === 'Enter' && cm.value.trim()) send.click(); };
-  V().querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { cm.value = b.dataset.sug; send.disabled = false; log('user','Used a suggested prompt', b.dataset.sug); send.click(); });
+  V().querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { if (busy()) return; cm.value = b.dataset.sug; log('user','Used a suggested prompt', b.dataset.sug); send.click(); });
   const pick = $('#llmPick'); if (pick) pick.onchange = () => { LLM.model = pick.value; log('user','Picked Essay Coach model', llmName()); };
   send.onclick = () => {
-    const text = cm.value.trim(); if (!text) return;
+    const text = cm.value.trim(); if (!text || busy()) return;
+    const msg = {who:'ai', text:'', wait:true, stream:true}; STUDIO.streams.add(msg);
+    S.chats[ck].push({who:'me', text}, msg); cm.value = ''; sendState(); drawChat(); wsc().scrollTop = 1e6;
+    log('user', `Asked ${A.name}`, text);
     if (live) {                                  // live model via essay_server.py
-      if (S.chats[ck].some(m => m.wait)) return;
-      const msg = {who:'ai', text:'', wait:true};
-      S.chats[ck].push({who:'me', text}, msg); cm.value = ''; send.disabled = true; drawChat(); wsc().scrollTop = 1e6;
-      log('user', `Asked ${A.name}`, text);
-      const here = () => $('#chat') && S.work && S.work.id + '|' + S.work.key === ck;
-      coachReply(ck, {assistant:a.assistant, name:A.name, school:s.name, short:s.short, item:key, title:a.title, due:a.date, deadline:s.deadline, prompt:a.prompt || '', wordLimit:a.prompt ? a.words : '', median:s.gmat, recommenders:s.requirements.recommenders}, msg, () => { if (here()) { const el = wsc(), end = el.scrollHeight - el.scrollTop - el.clientHeight < 80; drawChat(); if (end) el.scrollTop = 1e6; } });
+      coachReply(ck, {assistant:a.assistant, name:A.name, school:s.name, short:s.short, item:key, title:a.title, due:a.date, deadline:s.deadline, prompt:a.prompt || '', wordLimit:a.prompt ? a.words : '', median:s.gmat, recommenders:s.requirements.recommenders}, msg,
+        () => { if (msg.llm) { finish(msg); scheduleSave(); } if (here()) { const el = wsc(), end = el.scrollHeight - el.scrollTop - el.clientHeight < 80; drawChat(); sendState(); if (end) el.scrollTop = 1e6; } });
       return;
     }
     const lower = text.toLowerCase(), wc = up ? up.words : 0, hit = A.replies.find(r => r.keywords.some(k => lower.includes(k)));
     const reply = hit && !up && hit.reply.includes('{wordCount}') ? W.need_upload : fill(hit ? hit.reply : A.default_reply, {...v, wordCount:wc, minutes:Math.max(1, Math.round(wc / 130))});
-    S.chats[ck].push({who:'me', text}); cm.value = ''; send.disabled = true; drawChat(); wsc().scrollTop = 1e6;
-    log('user', `Asked ${A.name}`, text);
-    setTimeout(() => { S.chats[ck].push({who:'ai', text:reply}); log('ai', `${A.name} reply`, reply);       // simulated "thinking"
-      if ($('#chat') && S.work && S.work.id + '|' + S.work.key === ck) { drawChat(); wsc().scrollTop = 1e6; } }, 600);
+    setTimeout(() => { msg.text = reply; msg.wait = false; finish(msg); log('ai', `${A.name} reply`, reply);       // simulated "thinking"
+      if (here()) { drawChat(); sendState(); wsc().scrollTop = 1e6; } scheduleSave(); }, 600);
   };
   $('#complete').onclick = () => { a.done = true; log('user','Marked plan item complete', `${s.short}: ${a.title}`); log('data','Plan progress', {school:s.short, item:key, done:true}); back(); toast(esc(fill(W.done_toast, {title:a.title})), 'check'); };
   $('#toadv').onclick = () => { log('user','Asked for advisor review from workspace', `${s.short}: ${a.title}`); S.advPick = ck; go('advisor'); };
@@ -1783,7 +1786,9 @@ screens.work = function(){
    Copy and the sample-reply rules are SIM.assistants.studio. */
 const isWriting = a => !!a && a.assistant === 'essay';
 const drafts = () => S.drafts || (S.drafts = {});
-const draftWords = ck => wordsIn((drafts()[ck] || {}).text) || ((S.uploads || {})[ck] || {}).words || 0;
+/* Writing items: the draft is the text on the page (an upload counts once its text is there). Other items: the uploaded notes. */
+const draftWords = ck => { const [id, key] = ck.split('|'), a = ((S.plan || {})[id] || []).find(x => x.key === key);
+  return isWriting(a) ? wordsIn((drafts()[ck] || {}).text) : ((S.uploads || {})[ck] || {}).words || 0; };
 const hasDraft = ck => draftWords(ck) > 0;
 const b64text = t => { const u = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 /* The draft as the file the coach reads (both servers read .txt), or null while the page is empty. */
@@ -1921,7 +1926,7 @@ function studio({id, key, from, s, a, W, A, ck, v}){
         <button class="ibtn dark ${a.done ? 'done' : ''}" id="complete" title="${esc(a.done ? T.done : T.complete)}" aria-label="${esc(a.done ? T.done : T.complete)}">${ic('check',2.4)}<span class="lbl">${esc(a.done ? T.done : T.complete)}</span></button></div>
       <div class="seg st-tabs" role="tablist"><button role="tab" data-stt="doc" aria-pressed="${tab === 'doc'}">${esc(T.tab_doc)}<i class="st-badge" id="bdDoc"></i></button><button role="tab" data-stt="coach" aria-pressed="${tab === 'coach'}">${esc(T.tab_coach)}<i class="st-badge dot" id="bdCoach" hidden></i></button></div>
     </header>
-    <input type="file" id="docUp" accept=".txt,.md,.pdf,.doc,.docx" hidden>
+    <input type="file" id="docUp" accept=".txt,.md,.pdf,.docx" hidden>
     <div class="st-body">
       <section class="st-doc" aria-label="${esc(T.tab_doc)}"><div class="st-docsc" id="docsc">
         <article class="page" id="page">
@@ -2117,9 +2122,9 @@ function studio({id, key, from, s, a, W, A, ck, v}){
     if (/\.(txt|md)$/i.test(f.name)) text = await f.text();
     else if (location.protocol !== 'file:') try { const r = await (await fetch('api/essay/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:f.name, data:await b64(f), want_text:true})})).json(); text = r.text || ''; } catch(err) {}
     text = text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]*\n+/g, '\n').trim();
-    S.uploads[ck] = {name:f.name, words:wordsIn(text) || W.simulated_word_count, data:null};
-    log('user','Uploaded document', `${s.short}: ${f.name}`); log('data','Document captured (training data)', {school:s.short, item:key, file:f.name, words:S.uploads[ck].words});
-    if (!text) { commit(); meta(); return toast(esc(fill(T.unreadable, {file:f.name})), 'info'); }
+    log('user','Uploaded document', `${s.short}: ${f.name}`); log('data','Document captured (training data)', {school:s.short, item:key, file:f.name, words:wordsIn(text)});
+    if (!text) return toast(esc(fill(T.unreadable, {file:f.name})), 'info');      // nothing reached the page, so there is no draft yet
+    S.uploads[ck] = {name:f.name, words:wordsIn(text), data:null};
     const prev = d.text; d.text = text; d.name = f.name; commit(); setTab('doc'); sigDrawn = null; drawDoc(true); drawChat(); meta();
     toast(esc(fill(T.loaded, {file:f.name})) + `<button class="tundo">${esc(T.undo)}</button>`, 'check');
     const u = document.querySelector('.toast .tundo'); if (u) u.onclick = () => { d.text = prev; commit(); sigDrawn = null; drawDoc(true); drawChat(); meta(); u.closest('.toast').remove(); };
@@ -2348,7 +2353,7 @@ screens.essays = function(){
   V().innerHTML = `<div class="top-gap"></div><div class="scroll" id="sc">
     <div class="pad"><h1 class="h1">${esc(E.title)}</h1><p class="p" style="margin-top:6px">${esc(rows.length ? E.sub : E.sub_empty)}</p></div>
     ${rows.map(r => `<section class="ess-sch"><div class="ess-hd">${schoolChip(r.s.id)}<span class="cap">${esc(fill(E.due, {date:dFmt(r.items[r.items.length - 1].date)}))}</span></div>
-      ${r.items.map(a => { const k = r.s.id + '|' + a.key, up = S.uploads[k], dr = !up && hasDraft(k), chat = (S.chats[k] || []).length > 1; return `<button class="ess-item" data-ess="${r.s.id}|${a.key}">
+      ${r.items.map(a => { const k = r.s.id + '|' + a.key, has = hasDraft(k), up = has && S.uploads[k], dr = has && !up, chat = (S.chats[k] || []).length > 1; return `<button class="ess-item" data-ess="${r.s.id}|${a.key}">
         <span class="t"><b>${esc(a.title)}</b><span class="cap ess-q">${a.words ? esc(fill(E.words, {n:a.words})) + ' ' : ''}${esc(a.prompt || '')}</span></span>
         <span class="ess-st ${a.done ? 'done' : up || dr ? 'up' : ''}">${esc(a.done ? E.st_done : up ? E.st_draft : dr ? E.st_writing : chat ? E.st_started : E.st_new)}</span>${ic('chev',2)}</button>`; }).join('')}</section>`).join('')}
     <div class="pad" style="margin-top:26px"><h2 class="h3">${esc(E.add_title)}</h2><p class="cap" style="margin-top:2px">${esc(E.add_sub)}</p></div>
@@ -2456,33 +2461,73 @@ async function localAcct(action, b){
   return {status:404, body:{}};
 }
 const SAVE_KEYS = ['story','resumeSeen','jDone','season','profile','selected','results','outcomes','calib','checks','plan','chats','uploads','drafts','reviews','program','comm'];
+/* Community is saved as what this user changed (their posts, their comments, tracker counts), not as a copy of all
+   the threads, which alone is about 90 KB. That keeps every save small, including the one sent as the tab closes. */
+function commForSave(c){
+  if (!c || !c.threads) return c;
+  const base = Object.fromEntries(SIM.community.threads.map(t => [t.id, t])), {threads, ...rest} = c, comments = {}, trackers = {};
+  threads.forEach(t => { const b = base[t.id]; if (!b) return;
+    const mine = t.comments.filter(m => m.mine); if (mine.length) comments[t.id] = mine;
+    if (t.tracker && JSON.stringify(t.tracker) !== JSON.stringify(b.tracker)) trackers[t.id] = t.tracker; });
+  return {...rest, posts:threads.filter(t => !base[t.id]), comments, trackers};
+}
+function commFromSave(c){
+  if (!c || c.threads) return c;                     // saves from before this kept the whole copy
+  const {posts = [], comments = {}, trackers = {}, ...rest} = c, threads = JSON.parse(JSON.stringify(SIM.community.threads));
+  threads.forEach(t => { if (comments[t.id]) t.comments.push(...comments[t.id]); if (trackers[t.id]) t.tracker = trackers[t.id]; });
+  return {...rest, threads:[...posts, ...threads]};
+}
 function snapshot(){
   const o = {}; SAVE_KEYS.forEach(k => o[k] = S[k]);
-  o.chats = Object.fromEntries(Object.entries(S.chats || {}).map(([k, v]) => [k, v.filter(m => !m.wait)]));
+  o.chats = Object.fromEntries(Object.entries(S.chats || {}).map(([k, v]) => [k, v.filter(m => !m.wait).map(({stream, ...m}) => m)]));   // a reply cut off by a reload is not still streaming
   if (ACCT.mode === 'local') o.uploads = Object.fromEntries(Object.entries(S.uploads || {}).map(([k, u]) => [k, {...u, data:null}]));   // browser storage is small
+  o.comm = commForSave(S.comm);
   return JSON.parse(JSON.stringify(o));
+}
+/* Changes made just before the tab closes. The browser only sends up to 64 KB as a page closes, so a bigger save
+   (long drafts, uploaded files) is kept in this browser instead and sent at the next visit, if it is still the newest. */
+const PENDING = 'admitpal.pending';
+function keepPending(state){
+  const lite = {...state, uploads:Object.fromEntries(Object.entries(state.uploads || {}).map(([k, u]) => [k, {...u, data:null}]))};   // file contents are already on the server
+  try { localStorage.setItem(PENDING, JSON.stringify({email:ACCT.email, state:lite})); } catch(e) {}
+}
+function dropPending(email){ try { const p = JSON.parse(localStorage.getItem(PENDING) || 'null'); if (p && p.email === email) localStorage.removeItem(PENDING); } catch(e) {} }
+function withPending(email, state){
+  let p = null; try { p = JSON.parse(localStorage.getItem(PENDING) || 'null'); } catch(e) {}
+  if (!p || p.email !== email || !p.state) return state;
+  if (state && (state.savedAt || 0) >= (p.state.savedAt || 0)) { dropPending(email); return state; }      // saved since, e.g. from another device
+  const up = (state && state.uploads) || {};
+  Object.entries(p.state.uploads || {}).forEach(([k, u]) => { if (!u.data && up[k] && up[k].name === u.name) u.data = up[k].data; });
+  log('data','Unsaved changes recovered', 'Made just before the tab closed; saving them now');
+  return p.state;
 }
 let saveT = null;
 function scheduleSave(){ if (!ACCT.email) return; clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
 async function saveNow(){
   if (!ACCT.email) return; clearTimeout(saveT);
-  const r = await acctCall('save', {email:ACCT.email, token:ACCT.token, state:snapshot()});
-  if (r.status === 200 && !ACCT.saved) { ACCT.saved = true; log('data','Account saved', `${ACCT.email} (${ACCT.mode === 'server' ? 'Admit Pal server' : 'this browser'})`); }
+  const email = ACCT.email, state = snapshot(), json = JSON.stringify(state);
+  if (json === ACCT.savedJSON) return;                                     // nothing new since the last save
+  const r = await acctCall('save', {email, token:ACCT.token, state:{...state, savedAt:Date.now()}});
+  if (r.status !== 200 || ACCT.email !== email) return;
+  ACCT.savedJSON = json; dropPending(email);
+  if (!ACCT.saved) { ACCT.saved = true; log('data','Account saved', `${email} (${ACCT.mode === 'server' ? 'Admit Pal server' : 'this browser'})`); }
 }
 window.addEventListener('beforeunload', () => {
   if (!ACCT.email) return;
-  if (ACCT.mode === 'server') navigator.sendBeacon('api/account/save', JSON.stringify({email:ACCT.email, token:ACCT.token, state:snapshot()}));
-  else { const db = localDB(); if (db[ACCT.email]) { db[ACCT.email].state = snapshot(); localPut(db); } }
+  const state = snapshot(); if (JSON.stringify(state) === ACCT.savedJSON) return;       // everything is saved already
+  const st = {...state, savedAt:Date.now()};
+  if (ACCT.mode !== 'server') { const db = localDB(); if (db[ACCT.email]) { db[ACCT.email].state = st; localPut(db); } return; }
+  if (!navigator.sendBeacon('api/account/save', JSON.stringify({email:ACCT.email, token:ACCT.token, state:st}))) keepPending(st);   // over the 64 KB limit
 });
 function setSession(email, token){
-  ACCT.email = email; ACCT.token = token; ACCT.mode = ACCT.serverOk ? 'server' : 'local'; ACCT.saved = false;
+  ACCT.email = email; ACCT.token = token; ACCT.mode = ACCT.serverOk ? 'server' : 'local'; ACCT.saved = false; ACCT.savedJSON = null;
   try { localStorage.setItem('admitpal.session', JSON.stringify({email, token})); localStorage.setItem('admitpal.lastEmail', email); } catch(e) {}
 }
 function clearSession(){ ACCT.email = null; ACCT.token = null; try { localStorage.removeItem('admitpal.session'); } catch(e) {} }
 function restore(state){
   const keepComm = S.comm;
-  S = {...fresh(), ...(state || {})};
-  if (!state || !state.comm) S.comm = keepComm;
+  S = {...fresh(), ...(state || {})}; delete S.savedAt;
+  S.comm = state && state.comm ? commFromSave(state.comm) : keepComm;
   S.profile = cleanProfile({...blank(), ...(S.profile || {})});      // also clears an out-of-range score saved before this check existed
   const started = S.profile.name || S.profile.score || S.selected.length;
   S.screen = started ? 'home' : 'onboarding'; S.tab = 'home';
@@ -2493,7 +2538,7 @@ async function resumeSession(){
   if (!ss) return false;
   const r = await acctCall('resume', ss);
   if (r.status !== 200) { clearSession(); return false; }
-  setSession(ss.email, ss.token); restore(r.body.state);
+  setSession(ss.email, ss.token); restore(withPending(ss.email, r.body.state));
   log('data','Session resumed', ss.email); return true;
 }
 const lastEmail = () => { try { return localStorage.getItem('admitpal.lastEmail') || ''; } catch(e) { return ''; } };
@@ -2547,7 +2592,7 @@ function signInSheet(prefill){
     if (r.status === 404) return err(A.no_account_error);
     if (r.status === 401) return err(A.password_error);
     if (r.status !== 200) return err(r.body.error || A.generic_error);
-    setSession(email, r.body.token); restore(r.body.state);
+    setSession(email, r.body.token); restore(withPending(email, r.body.state));
     log('user','Logged in', email); log('data','Saved account loaded', S.profile.name ? profileSummary(S.profile) : 'New account, no profile yet');
     closeOverlay(); render(); toast(S.profile.name ? `Welcome back, ${esc(S.profile.name)}` : 'Welcome back', 'check');
   };
