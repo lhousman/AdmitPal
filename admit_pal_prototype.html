@@ -103,6 +103,7 @@ svg{display:block}
 .fld input{width:100%;height:58px;border:0;padding:22px 14px 6px;font-size:16px;background:transparent;outline:none}
 .fld:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
 .err{font-size:13px;color:#C13515;margin-top:8px;display:flex;gap:6px;align-items:center}
+.err svg{width:16px;height:16px;flex:none}
 .err:empty{display:none}
 .big-input{width:100%;border:0;border-bottom:2px solid var(--line);font-size:40px;font-weight:600;letter-spacing:-.02em;padding:8px 0;outline:none;background:transparent}
 .big-input:focus{border-color:var(--ink)}
@@ -1184,12 +1185,19 @@ function stepBody(id, d){
       <div class="cap" style="margin-top:8px">${esc(d.resume ? fill(R.uploaded,{file:d.resume}) : R.hint)}</div>
       ${d.resume ? `<div class="parsed"><b>${esc(R.summary)}</b><ul>${R.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}`; }
 }
+/* Valid ranges for the test score and GPA. An entry outside them never reaches the profile: cleanProfile() drops it
+   when onboarding finishes (Back and Finish later keep what was typed) and when a saved account is loaded. */
+const scoreRange = test => test === 'gre' ? [260, 340] : test === 'gmat_classic' ? [200, 800] : [205, 805];
+const gpaMax = d => d.gpaScale === '10' ? 10 : 4;
+const badScore = d => { const v = num(d.score), [lo, hi] = scoreRange(d.test); return !!d.score && (v === null || v < lo || v > hi); };
+const badGpa = d => { const v = num(d.gpa); return !!d.gpa && (v === null || v < 0 || v > gpaMax(d)); };
+const cleanProfile = p => ({...p, score: badScore(p) ? '' : p.score, gpa: badGpa(p) ? '' : p.gpa});
 function readStep(id, d){
   if (id === 'about') { d.nationality = $('#q-nat').value; d.gender = $('#q-gen').value; d.ethnicity = $('#q-eth').value; return true; }
   const set = (k, msg) => { const e = $('#e-'+k); if (e) e.innerHTML = msg ? ic('info')+msg : ''; const i = $('#q-'+k); if (i) i.classList.toggle('bad', !!msg); return !msg; };
   if (id === 'name') { d.name = $('#q-name').value.trim(); return true; }
-  if (id === 'test') { d.score = $('#q-score').value.trim(); const v = num(d.score), [lo,hi] = d.test==='gre'?[260,340]:d.test==='gmat_classic'?[200,800]:[205,805]; return set('score', d.score && (v===null||v<lo||v>hi) ? `Enter a score from ${lo} to ${hi}, or skip for now.` : ''); }
-  if (id === 'gpa') { d.gpa = $('#q-gpa').value.trim(); const v = num(d.gpa), mx = d.gpaScale==='10'?10:4; return set('gpa', d.gpa && (v===null||v<0||v>mx) ? `Enter a GPA from 0 to ${mx}, or skip for now.` : ''); }
+  if (id === 'test') { d.score = $('#q-score').value.trim(); const [lo, hi] = scoreRange(d.test); return set('score', badScore(d) ? `Enter a score from ${lo} to ${hi}, or skip for now.` : ''); }
+  if (id === 'gpa') { d.gpa = $('#q-gpa').value.trim(); return set('gpa', badGpa(d) ? `Enter a GPA from 0 to ${gpaMax(d)}, or skip for now.` : ''); }
   return true;
 }
 function bindStep(id, d, rerender){
@@ -1245,7 +1253,7 @@ const screens = {
     const advance = () => { if (!readStep(st.id, o.draft)) return; log('user', hasValue(st.id,o.draft) ? `Answered: ${st.id}` : `Skipped: ${st.id}`, ''); if (last) finishOnboarding(); else { o.step++; render(); } };
     $('#ob-next').onclick = advance;
     const sk = $('#ob-skip'); if (sk) sk.onclick = () => { if (st.id !== 'test') { Object.assign(o.draft, {resume:{resume:''}, goals:{focus:[], goal:''}, budget:{tuition:'', sponsor:'', legacy:'', legacySchool:''}}[st.id]); advance(); return; } o.draft.score=''; log('user','Skipped: test','Not taken yet'); o.step++; render(); };
-    $('#ob-exit').onclick = () => { readStep(st.id, o.draft); finishOnboarding(); };
+    $('#ob-exit').onclick = () => { if (readStep(st.id, o.draft)) finishOnboarding(); };      // an invalid entry shows its error, as Next does
   },
 
   home(){
@@ -1446,7 +1454,7 @@ const screens = {
 };
 function nextLabel(id, d, last){ if (last === undefined) last = S.ob && S.ob.step === SIM.onboarding.length - 1; return last ? 'Finish' : hasValue(id, d) ? 'Next' : 'Skip'; }
 function finishOnboarding(){
-  S.profile = {...S.ob.draft}; S.ob = null;
+  S.profile = cleanProfile({...S.ob.draft}); S.ob = null;
   log('data','Profile stored', profileSummary(S.profile));
   go('home', {tab:'home'});
   toast(S.profile.name ? `Welcome to Admit Pal, ${esc(S.profile.name)}` : 'Welcome to Admit Pal');
@@ -2475,7 +2483,7 @@ function restore(state){
   const keepComm = S.comm;
   S = {...fresh(), ...(state || {})};
   if (!state || !state.comm) S.comm = keepComm;
-  S.profile = {...blank(), ...(S.profile || {})};
+  S.profile = cleanProfile({...blank(), ...(S.profile || {})});      // also clears an out-of-range score saved before this check existed
   const started = S.profile.name || S.profile.score || S.selected.length;
   S.screen = started ? 'home' : 'onboarding'; S.tab = 'home';
   if (!started) S.ob = {step:0, draft:{...S.profile}};
